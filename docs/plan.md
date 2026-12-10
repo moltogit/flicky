@@ -520,7 +520,7 @@ Decisión: **GitHub Pages** para 1.0, servido desde `main` con Actions. URL inic
 
 Workflow: permisos `pages: write` + `id-token: write`, entorno `github-pages`, concurrencia por rama y `cancel-in-progress`. El job de deploy solo corre si `verify` pasa.
 
-**Nota operativa:** con el repositorio privado en el plan actual, Pages no está disponible. El workflow queda condicionado a la variable `ENABLE_PAGES=true`; se activa al publicar el repositorio o al contratar un plan con Pages para repositorios privados. Mientras tanto, el build estático es portable a Cloudflare Pages o Netlify sin cambios de código.
+**Nota operativa:** el repositorio es público y Pages está activo en `https://moltogit.github.io/flicky/`. El workflow conserva la variable `ENABLE_PAGES=true` como interruptor de despliegue; sin ella, el job se salta sin romper CI.
 
 ---
 
