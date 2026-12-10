@@ -50,6 +50,11 @@ export const AgeMinutes = bounded<AgeMinutes>('AgeMinutes', 0, Number.MAX_SAFE_I
 export type PoopCount = 0 | 1 | 2 | 3;
 export const POOP_MAX: PoopCount = 3;
 
+export const poopCount = (value: number): PoopCount => {
+  const clamped = Math.min(3, Math.max(0, Math.round(value)));
+  return clamped as PoopCount;
+};
+
 export const isStarving = (hunger: Hunger): boolean => hunger === 0;
 export const isMiserable = (happiness: Happiness): boolean => happiness === 0;
 export const isOverweight = (weight: Weight, threshold: number): boolean => weight > threshold;

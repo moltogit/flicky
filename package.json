@@ -22,6 +22,7 @@
     "size": "size-limit",
     "deps:check": "depcruise src --config .dependency-cruiser.cjs",
     "validate-content": "tsx scripts/validate-content.ts",
+    "sim": "tsx scripts/sim.ts",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run deps:check && npm run validate-content && npm run test:coverage && npm run build && npm run size"
   },
   "size-limit": [

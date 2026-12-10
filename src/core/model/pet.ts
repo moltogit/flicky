@@ -10,6 +10,36 @@ export type Activity =
 
 export type DeathCause = 'old-age' | 'neglect' | 'sickness';
 
+export interface PetTimers {
+  /** Minutos acumulados hacia el siguiente corazón de hambre. */
+  readonly hungerCarryMinutes: number;
+  /** Minutos acumulados hacia el siguiente corazón de felicidad. */
+  readonly happinessCarryMinutes: number;
+  /** Minutos restantes para la siguiente caca. */
+  readonly minutesUntilPoop: number;
+  /** Minutos seguidos enfermo. */
+  readonly sickMinutes: number;
+  /** Minutos seguidos con hambre y felicidad a cero. */
+  readonly neglectMinutes: number;
+  /** Ciclo de llamada falsa en el que ya se regañó. */
+  readonly lastScoldedCycle: number | null;
+}
+
+export const createPetTimers = (poopAfterMinutes: number): PetTimers => {
+  if (!Number.isFinite(poopAfterMinutes) || poopAfterMinutes <= 0) {
+    throw new RangeError(`poopAfterMinutes debe ser positivo; recibido ${poopAfterMinutes}`);
+  }
+
+  return {
+    hungerCarryMinutes: 0,
+    happinessCarryMinutes: 0,
+    minutesUntilPoop: poopAfterMinutes,
+    sickMinutes: 0,
+    neglectMinutes: 0,
+    lastScoldedCycle: null,
+  };
+};
+
 export interface Pet {
   readonly id: PetId;
   readonly generation: number;
@@ -28,6 +58,8 @@ export interface Pet {
   readonly attentionSince: EpochMs | null;
   readonly fakeCallUntil: EpochMs | null;
   readonly lightsOff: boolean;
+  readonly deathCause: DeathCause | null;
+  readonly timers: PetTimers;
 }
 
 export interface LifeRecord {
@@ -47,6 +79,7 @@ export interface NewPet {
   readonly hunger: Hunger;
   readonly happiness: Happiness;
   readonly weight: Weight;
+  readonly poopAfterMinutes?: number;
 }
 
 export const createPet = (seed: NewPet): Pet => {
@@ -72,5 +105,7 @@ export const createPet = (seed: NewPet): Pet => {
     attentionSince: null,
     fakeCallUntil: null,
     lightsOff: false,
+    deathCause: null,
+    timers: createPetTimers(seed.poopAfterMinutes ?? 180),
   };
 };

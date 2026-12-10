@@ -25,6 +25,8 @@ export const validBalance: BalanceDto = {
   careMistakeAfterMinutes: 15,
   disciplineScoldGain: 25,
   maxDiscipline: 100,
+  fakeCallEveryMinutes: 120,
+  fakeCallWindowMinutes: 10,
   neglectDeathHours: 12,
   sicknessDeathHours: 6,
   weightPerMeal: 1,

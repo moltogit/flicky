@@ -3,7 +3,7 @@ import type { CharacterId } from './ids';
 import type { LifeRecord, Pet } from './pet';
 import type { Settings } from './settings';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export type SaveVersion = typeof SAVE_VERSION;
 
 export interface SaveStats {

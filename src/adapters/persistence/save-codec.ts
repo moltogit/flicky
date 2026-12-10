@@ -26,6 +26,8 @@ const toPet = (dto: PetDto): Pet => ({
   attentionSince: dto.attentionSince === null ? null : epochMs(dto.attentionSince),
   fakeCallUntil: dto.fakeCallUntil === null ? null : epochMs(dto.fakeCallUntil),
   lightsOff: dto.lightsOff,
+  deathCause: dto.deathCause,
+  timers: dto.timers,
 });
 
 const toLifeRecord = (dto: LifeRecordDto): LifeRecord => ({

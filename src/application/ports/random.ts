@@ -1,4 +1,2 @@
-/** Generador de números pseudoaleatorios en [0, 1). */
-export interface Random {
-  next(): number;
-}
+import type { RandomSource } from '../../core/random';
+export type Random = RandomSource;

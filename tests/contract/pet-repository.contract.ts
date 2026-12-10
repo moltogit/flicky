@@ -139,7 +139,7 @@ export const describePetRepositoryContract = (
 
     it('devuelve CORRUPT si la partida guardada tiene una versión desconocida', async () => {
       const repository = createRepository();
-      const corrupt = { ...makeSave(), version: 2 } as unknown as Save;
+      const corrupt = { ...makeSave(), version: 99 } as unknown as Save;
 
       expect((await repository.save(corrupt)).ok).toBe(true);
 

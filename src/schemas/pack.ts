@@ -39,6 +39,8 @@ export const BalanceSchema = z.object({
   careMistakeAfterMinutes: z.number().positive(),
   disciplineScoldGain: z.number().int().min(0).max(100),
   maxDiscipline: z.number().int().min(0).max(100),
+  fakeCallEveryMinutes: z.number().positive(),
+  fakeCallWindowMinutes: z.number().positive(),
 
   neglectDeathHours: z.number().positive(),
   sicknessDeathHours: z.number().positive(),
@@ -66,6 +68,13 @@ export const AnimationSchema = z.object({
   ms: z.number().int().positive(),
 });
 
+export const EvolutionCriteriaSchema = z.object({
+  priority: z.number().int().nonnegative().optional(),
+  maxCareMistakes: z.number().int().nonnegative().optional(),
+  minDiscipline: z.number().int().min(0).max(100).optional(),
+  maxWeight: z.number().int().min(1).max(99).optional(),
+});
+
 export const CharacterSchema = z.object({
   id: z.string().min(1),
   stage: z.enum(['egg', 'baby', 'child', 'teen', 'adult']),
@@ -75,6 +84,7 @@ export const CharacterSchema = z.object({
   evolution: z.object({
     from: z.array(z.string().min(1)),
     rule: z.string().min(1),
+    criteria: EvolutionCriteriaSchema.optional(),
   }),
   weightBand: z.object({
     min: z.number().int().min(1).max(99),

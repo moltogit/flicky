@@ -115,6 +115,12 @@ export const validatePack = (
     if (character.nameKey.trim().length === 0) {
       errors.push(`personaje "${character.id}": nameKey vacío`);
     }
+    if (
+      (character.stage === 'child' || character.stage === 'teen' || character.stage === 'adult') &&
+      character.evolution.criteria === undefined
+    ) {
+      errors.push(`personaje "${character.id}": falta criteria de evolución`);
+    }
   }
 
   for (const food of data.foods) {
