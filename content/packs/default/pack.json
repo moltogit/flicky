@@ -9,22 +9,55 @@
       "nameKey": "char.egg-01",
       "sprite": "egg-01",
       "animations": {
-        "idle": { "frames": 2, "ms": 700 },
-        "happy": { "frames": 2, "ms": 500 },
-        "sad": { "frames": 2, "ms": 700 },
-        "eat": { "frames": 2, "ms": 700 },
-        "play": { "frames": 2, "ms": 700 },
-        "sleep": { "frames": 1, "ms": 900 },
-        "sick": { "frames": 2, "ms": 600 },
-        "poop": { "frames": 2, "ms": 600 },
-        "evolve": { "frames": 4, "ms": 400 },
-        "die": { "frames": 3, "ms": 600 }
+        "idle": {
+          "frames": 2,
+          "ms": 700
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 500
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 700
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 700
+        },
+        "play": {
+          "frames": 2,
+          "ms": 700
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 900
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 600
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 600
+        },
+        "evolve": {
+          "frames": 4,
+          "ms": 400
+        },
+        "die": {
+          "frames": 3,
+          "ms": 600
+        }
       },
       "evolution": {
         "from": [],
         "rule": "Punto de partida: eclosiona tras 5 minutos de cuidado."
       },
-      "weightBand": { "min": 1, "max": 5 }
+      "weightBand": {
+        "min": 1,
+        "max": 5
+      }
     },
     {
       "id": "pip",
@@ -32,22 +65,55 @@
       "nameKey": "char.pip",
       "sprite": "pip",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["egg-01"],
         "rule": "Eclosión del huevo tras 5 minutos."
       },
-      "weightBand": { "min": 1, "max": 10 }
+      "weightBand": {
+        "min": 1,
+        "max": 10
+      }
     },
     {
       "id": "bolo",
@@ -55,22 +121,59 @@
       "nameKey": "char.bolo",
       "sprite": "bolo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["pip"],
-        "rule": "Bebé con 0-1 care mistakes y disciplina alta."
+        "rule": "Bebé con 0-1 care mistakes y disciplina alta.",
+        "criteria": {
+          "priority": 0,
+          "maxCareMistakes": 2
+        }
       },
-      "weightBand": { "min": 5, "max": 20 }
+      "weightBand": {
+        "min": 5,
+        "max": 20
+      }
     },
     {
       "id": "pepa",
@@ -78,22 +181,58 @@
       "nameKey": "char.pepa",
       "sprite": "pepa",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["pip"],
-        "rule": "Bebé con 2 o más care mistakes o disciplina baja."
+        "rule": "Bebé con 2 o más care mistakes o disciplina baja.",
+        "criteria": {
+          "priority": 1
+        }
       },
-      "weightBand": { "min": 5, "max": 20 }
+      "weightBand": {
+        "min": 5,
+        "max": 20
+      }
     },
     {
       "id": "tizo",
@@ -101,22 +240,59 @@
       "nameKey": "char.tizo",
       "sprite": "tizo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["bolo", "pepa"],
-        "rule": "Niño con 0-1 care mistakes y disciplina alta."
+        "rule": "Niño con 0-1 care mistakes y disciplina alta.",
+        "criteria": {
+          "priority": 0,
+          "minDiscipline": 50
+        }
       },
-      "weightBand": { "min": 8, "max": 30 }
+      "weightBand": {
+        "min": 8,
+        "max": 30
+      }
     },
     {
       "id": "momi",
@@ -124,22 +300,58 @@
       "nameKey": "char.momi",
       "sprite": "momi",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["bolo", "pepa"],
-        "rule": "Niño con 2 o más care mistakes o disciplina baja."
+        "rule": "Niño con 2 o más care mistakes o disciplina baja.",
+        "criteria": {
+          "priority": 1
+        }
       },
-      "weightBand": { "min": 8, "max": 30 }
+      "weightBand": {
+        "min": 8,
+        "max": 30
+      }
     },
     {
       "id": "nilo",
@@ -147,22 +359,61 @@
       "nameKey": "char.nilo",
       "sprite": "nilo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "0-1 care mistakes, disciplina >= 80 y peso <= 20."
+        "rule": "0-1 care mistakes, disciplina >= 80 y peso <= 20.",
+        "criteria": {
+          "priority": 0,
+          "maxCareMistakes": 1,
+          "minDiscipline": 90,
+          "maxWeight": 18
+        }
       },
-      "weightBand": { "min": 10, "max": 20 }
+      "weightBand": {
+        "min": 10,
+        "max": 20
+      }
     },
     {
       "id": "lumi",
@@ -170,22 +421,61 @@
       "nameKey": "char.lumi",
       "sprite": "lumi",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "0-1 care mistakes, disciplina >= 80 y peso <= 20."
+        "rule": "0-1 care mistakes, disciplina >= 80 y peso <= 20.",
+        "criteria": {
+          "priority": 1,
+          "maxCareMistakes": 1,
+          "minDiscipline": 80,
+          "maxWeight": 22
+        }
       },
-      "weightBand": { "min": 10, "max": 20 }
+      "weightBand": {
+        "min": 10,
+        "max": 20
+      }
     },
     {
       "id": "tavo",
@@ -193,22 +483,61 @@
       "nameKey": "char.tavo",
       "sprite": "tavo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "2-3 care mistakes, disciplina >= 50 y peso <= 25."
+        "rule": "2-3 care mistakes, disciplina >= 50 y peso <= 25.",
+        "criteria": {
+          "priority": 2,
+          "maxCareMistakes": 3,
+          "minDiscipline": 50,
+          "maxWeight": 28
+        }
       },
-      "weightBand": { "min": 12, "max": 25 }
+      "weightBand": {
+        "min": 12,
+        "max": 25
+      }
     },
     {
       "id": "rufo",
@@ -216,22 +545,60 @@
       "nameKey": "char.rufo",
       "sprite": "rufo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "4-5 care mistakes."
+        "rule": "4-5 care mistakes.",
+        "criteria": {
+          "priority": 3,
+          "maxCareMistakes": 5,
+          "maxWeight": 35
+        }
       },
-      "weightBand": { "min": 15, "max": 35 }
+      "weightBand": {
+        "min": 15,
+        "max": 35
+      }
     },
     {
       "id": "grin",
@@ -239,22 +606,59 @@
       "nameKey": "char.grin",
       "sprite": "grin",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "6 o más care mistakes, o peso > 30."
+        "rule": "6 o más care mistakes, o peso > 30.",
+        "criteria": {
+          "priority": 4,
+          "maxCareMistakes": 8
+        }
       },
-      "weightBand": { "min": 20, "max": 45 }
+      "weightBand": {
+        "min": 20,
+        "max": 45
+      }
     },
     {
       "id": "chopo",
@@ -262,22 +666,58 @@
       "nameKey": "char.chopo",
       "sprite": "chopo",
       "animations": {
-        "idle": { "frames": 2, "ms": 500 },
-        "happy": { "frames": 2, "ms": 250 },
-        "sad": { "frames": 2, "ms": 400 },
-        "eat": { "frames": 2, "ms": 200 },
-        "play": { "frames": 2, "ms": 200 },
-        "sleep": { "frames": 1, "ms": 700 },
-        "sick": { "frames": 2, "ms": 350 },
-        "poop": { "frames": 2, "ms": 300 },
-        "evolve": { "frames": 3, "ms": 300 },
-        "die": { "frames": 3, "ms": 500 }
+        "idle": {
+          "frames": 2,
+          "ms": 500
+        },
+        "happy": {
+          "frames": 2,
+          "ms": 250
+        },
+        "sad": {
+          "frames": 2,
+          "ms": 400
+        },
+        "eat": {
+          "frames": 2,
+          "ms": 200
+        },
+        "play": {
+          "frames": 2,
+          "ms": 200
+        },
+        "sleep": {
+          "frames": 1,
+          "ms": 700
+        },
+        "sick": {
+          "frames": 2,
+          "ms": 350
+        },
+        "poop": {
+          "frames": 2,
+          "ms": 300
+        },
+        "evolve": {
+          "frames": 3,
+          "ms": 300
+        },
+        "die": {
+          "frames": 3,
+          "ms": 500
+        }
       },
       "evolution": {
         "from": ["tizo", "momi"],
-        "rule": "6 o más care mistakes, o peso > 30."
+        "rule": "6 o más care mistakes, o peso > 30.",
+        "criteria": {
+          "priority": 5
+        }
       },
-      "weightBand": { "min": 15, "max": 40 }
+      "weightBand": {
+        "min": 15,
+        "max": 40
+      }
     }
   ],
   "foods": [
@@ -346,7 +786,9 @@
     "weightPerGame": -1,
     "overweightThreshold": 30,
     "absenceCapHours": 48,
-    "absenceMaxCareMistakes": 3
+    "absenceMaxCareMistakes": 3,
+    "fakeCallEveryMinutes": 120,
+    "fakeCallWindowMinutes": 10
   },
   "palette": {
     "background": "#c9d8b6",

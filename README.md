@@ -13,7 +13,8 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 | M0 — Fundaciones         | ✅ repo, CI, fronteras, deploy en Pages                        |
 | M1 — Contratos           | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007           |
 | M1 — Storage y contenido | ✅ adaptadores memory/localStorage, pack `default` y validador |
-| M1 — Dominio             | 🔄 reglas, máquina de estados y casos de uso                   |
+| M1 — Dominio             | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`  |
+| M2 — LCD y carcasa       | ⏳ siguiente                                                   |
 
 ## Stack
 
@@ -47,6 +48,7 @@ npm run verify     # puerta de calidad completa
 | `npm run test:e2e`         | Playwright (requiere `npm run build`) |
 | `npm run deps:check`       | dependency-cruiser                    |
 | `npm run validate-content` | Valida el pack y sus referencias      |
+| `npm run sim`              | Simula vidas por terminal             |
 | `npm run size`             | Presupuesto de bundle                 |
 | `npm run verify`           | Todo lo anterior en orden             |
 

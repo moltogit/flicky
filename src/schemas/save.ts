@@ -17,6 +17,15 @@ export const DeathCauseSchema = z.enum(['old-age', 'neglect', 'sickness']);
 
 export const LocaleSchema = z.enum(['es', 'en']);
 
+export const PetTimersDtoSchema = z.object({
+  hungerCarryMinutes: z.number().nonnegative(),
+  happinessCarryMinutes: z.number().nonnegative(),
+  minutesUntilPoop: z.number().nonnegative(),
+  sickMinutes: z.number().int().nonnegative(),
+  neglectMinutes: z.number().int().nonnegative(),
+  lastScoldedCycle: z.number().int().nonnegative().nullable(),
+});
+
 export const PetDtoSchema = z.object({
   id: z.string().min(1),
   generation: z.number().int().positive(),
@@ -35,6 +44,8 @@ export const PetDtoSchema = z.object({
   attentionSince: z.number().int().nonnegative().nullable(),
   fakeCallUntil: z.number().int().nonnegative().nullable(),
   lightsOff: z.boolean(),
+  deathCause: DeathCauseSchema.nullable(),
+  timers: PetTimersDtoSchema,
 });
 
 export const LifeRecordDtoSchema = z.object({
@@ -59,7 +70,7 @@ export const SaveStatsDtoSchema = z.object({
 });
 
 export const SaveDtoSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   pet: PetDtoSchema,
   lastTick: z.number().int().nonnegative(),
   createdAt: z.number().int().nonnegative(),

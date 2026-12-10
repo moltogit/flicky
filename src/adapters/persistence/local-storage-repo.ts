@@ -2,6 +2,7 @@ import type { PetRepository, StorageError } from '../../application/ports/pet-re
 import type { Save } from '../../core/model/save';
 import { err, ok, type Result } from '../../core/result';
 import { decodeSave, encodeSave } from './save-codec';
+import { migrateSave } from './migrations';
 
 export const DEFAULT_SAVE_KEY = 'flicky:save:v1';
 
@@ -85,7 +86,7 @@ export class LocalStoragePetRepository implements PetRepository {
 
     let parsed: unknown;
     try {
-      parsed = JSON.parse(raw) as unknown;
+      parsed = migrateSave(JSON.parse(raw) as unknown);
     } catch (error) {
       return err({ code: 'CORRUPT', message: messageOf(error) });
     }
