@@ -23,3 +23,5 @@ export const toFood = (food: FoodDto): Food => ({
   happiness: food.happiness,
   weight: food.weight,
 });
+
+export const toFoods = (pack: PackDto): readonly Food[] => pack.foods.map(toFood);

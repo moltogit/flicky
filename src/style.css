@@ -5,6 +5,7 @@
   --frame-edge: #0f1a12;
   --lcd: #c9d8b6;
   --ink: #0f1a12;
+  --mid: #6f8f6a;
   --text: #c9d8b6;
 }
 
@@ -30,12 +31,16 @@ body {
 .shell {
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
   padding: 2rem 1rem;
+  width: min(100%, 640px);
 }
 
 .device {
-  padding: clamp(1.5rem, 5vw, 3rem);
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
   background: linear-gradient(160deg, #253528 0%, var(--frame) 55%, #16201a 100%);
   border: 1px solid #2f4533;
   border-radius: 46% 46% 42% 42% / 34% 34% 46% 46%;
@@ -43,11 +48,12 @@ body {
     0 24px 60px rgb(0 0 0 / 55%),
     inset 0 2px 0 rgb(255 255 255 / 6%),
     inset 0 -18px 40px rgb(0 0 0 / 45%);
+  width: 100%;
 }
 
 canvas#lcd {
   display: block;
-  width: min(72vw, 512px);
+  width: min(72vw, 460px);
   aspect-ratio: 4 / 3;
   image-rendering: pixelated;
   border-radius: 10px;
@@ -57,10 +63,91 @@ canvas#lcd {
     inset 0 0 28px rgb(15 26 18 / 35%);
 }
 
+.controls {
+  display: flex;
+  gap: clamp(0.75rem, 3vw, 1.5rem);
+  align-items: center;
+  justify-content: center;
+}
+
+.controls button {
+  width: clamp(2.75rem, 9vw, 3.5rem);
+  height: clamp(2.75rem, 9vw, 3.5rem);
+  border-radius: 50%;
+  border: 1px solid #3c5641;
+  background: linear-gradient(180deg, #2c3f30, #1a271d);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #0a110c,
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+  transition:
+    transform 60ms ease,
+    box-shadow 60ms ease;
+}
+
+.controls button:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #0a110c,
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--lcd);
+  outline-offset: 3px;
+}
+
 .hint {
   margin: 0;
+  min-height: 1.2em;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.debug {
+  width: min(100%, 460px);
+  padding: 0.75rem 1rem;
+  border: 1px dashed #2f4533;
+  border-radius: 10px;
+  background: rgb(15 26 18 / 55%);
+  font-size: 0.75rem;
+}
+
+.debug h2 {
+  margin: 0 0 0.5rem;
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.6;
+}
+
+.debug-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.debug-actions button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #3c5641;
+  border-radius: 6px;
+  background: #1a271d;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.debug pre {
+  margin: 0;
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0.75;
 }

@@ -1,0 +1,502 @@
+import type { Save } from '../../core/model/save';
+import { toViewModel } from '../../application/view-model';
+
+export const LCD_WIDTH = 64;
+export const LCD_HEIGHT = 48;
+
+export interface LcdPalette {
+  readonly background: string;
+  readonly ink: string;
+  readonly mid: string;
+  readonly light: string;
+}
+
+export type LcdScreen =
+  | { readonly kind: 'pet' }
+  | { readonly kind: 'menu'; readonly index: number }
+  | { readonly kind: 'food'; readonly index: number; readonly count: number }
+  | { readonly kind: 'status' }
+  | { readonly kind: 'dead' };
+
+export interface LcdState {
+  readonly save: Save;
+  readonly screen: LcdScreen;
+  readonly frame: number;
+  readonly palette: LcdPalette;
+}
+
+type Ctx = CanvasRenderingContext2D;
+
+const rect = (ctx: Ctx, x: number, y: number, w: number, h: number, color: string): void => {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+};
+
+const drawMap = (
+  ctx: Ctx,
+  map: readonly string[],
+  x: number,
+  y: number,
+  color: string,
+  scale = 1,
+): void => {
+  for (let row = 0; row < map.length; row += 1) {
+    const line = map[row] ?? '';
+    for (let column = 0; column < line.length; column += 1) {
+      if (line[column] === '#') {
+        rect(ctx, x + column * scale, y + row * scale, scale, scale, color);
+      }
+    }
+  }
+};
+
+const ICONS = {
+  heartFull: ['.#.#.', '#####', '#####', '.###.', '..#..'],
+  heartEmpty: ['.#.#.', '#.#.#', '#...#', '.#.#.', '..#..'],
+  poop: ['..#..', '.###.', '#####', '#####', '.###.'],
+  alert: ['..#..', '..#..', '..#..', '.....', '..#..'],
+  skull: ['.###.', '#.#.#', '#####', '#.#.#', '.###.'],
+  sleep: ['####.', '..#..', '.#...', '####.', '.....'],
+  scale: ['..#..', '.###.', '##.##', '.###.', '..#..'],
+  egg: ['..#..', '.###.', '#####', '#####', '.###.'],
+  bowl: ['.......', '.#...#.', '.#####.', '#######', '.#####.', '..###..', '.......'],
+  candy: ['.......', '#.....#', '##.#.##', '.#####.', '##.#.##', '#.....#', '.......'],
+  bulb: ['...#...', '..###..', '.#####.', '..###..', '...#...', '..#.#..', '.......'],
+  ball: ['..###..', '.#...#.', '#..#..#', '#.#.#.#', '#..#..#', '.#...#.', '..###..'],
+  cross: ['...#...', '...#...', '.#####.', '.#####.', '...#...', '...#...', '.......'],
+  broom: ['.....#.', '....#..', '...#...', '..##...', '.#####.', '#######', '.#####.'],
+  shout: ['#####..', '#...#..', '#.#.#..', '#...#..', '##.##..', '.......', '.......'],
+  gear: ['..#.#..', '.#####.', '##...##', '#..#..#', '##...##', '.#####.', '..#.#..'],
+} as const;
+
+const MENU_ICONS = [
+  ICONS.bowl,
+  ICONS.bulb,
+  ICONS.ball,
+  ICONS.cross,
+  ICONS.broom,
+  ICONS.shout,
+  ICONS.heartFull,
+  ICONS.gear,
+] as const;
+
+const DIGITS: readonly (readonly string[])[] = [
+  ['###', '#.#', '#.#', '#.#', '###'],
+  ['..#', '..#', '..#', '..#', '..#'],
+  ['###', '..#', '###', '#..', '###'],
+  ['###', '..#', '###', '..#', '###'],
+  ['#.#', '#.#', '###', '..#', '..#'],
+  ['###', '#..', '###', '..#', '###'],
+  ['###', '#..', '###', '#.#', '###'],
+  ['###', '..#', '..#', '..#', '..#'],
+  ['###', '#.#', '###', '#.#', '###'],
+  ['###', '#.#', '###', '..#', '###'],
+];
+
+const drawNumber = (
+  ctx: Ctx,
+  value: number,
+  x: number,
+  y: number,
+  digits: number,
+  color: string,
+): void => {
+  const text = Math.max(0, Math.floor(value)).toString().padStart(digits, '0').slice(-digits);
+  for (let index = 0; index < text.length; index += 1) {
+    const digit = Number(text[index] ?? '0');
+    const map = DIGITS[digit];
+    if (map !== undefined) {
+      drawMap(ctx, map, x + index * 4, y, color);
+    }
+  }
+};
+
+interface CharacterArt {
+  readonly rows: readonly number[];
+  readonly eyeRow: number;
+  readonly eyeGap: number;
+  readonly feature?:
+    | 'ears'
+    | 'long-ears'
+    | 'antenna'
+    | 'beak'
+    | 'tail'
+    | 'hair'
+    | 'brows'
+    | 'teeth'
+    | 'bags'
+    | 'sparkle'
+    | 'spots';
+}
+
+const ART: Readonly<Record<string, CharacterArt>> = {
+  'egg-01': {
+    rows: [6, 8, 10, 12, 14, 14, 14, 14, 14, 12, 12, 10, 8, 6],
+    eyeRow: -1,
+    eyeGap: 0,
+    feature: 'spots',
+  },
+  pip: {
+    rows: [0, 0, 2, 6, 10, 12, 14, 14, 14, 12, 10, 8, 4, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+  },
+  bolo: {
+    rows: [0, 2, 6, 10, 12, 14, 14, 14, 14, 14, 12, 10, 6, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+  },
+  pepa: {
+    rows: [0, 2, 6, 10, 12, 12, 14, 14, 14, 14, 12, 10, 6, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'antenna',
+  },
+  tizo: {
+    rows: [0, 0, 2, 4, 6, 8, 10, 12, 12, 12, 12, 10, 8, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'ears',
+  },
+  momi: {
+    rows: [0, 0, 2, 4, 6, 8, 10, 12, 12, 12, 12, 10, 8, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'beak',
+  },
+  nilo: {
+    rows: [0, 0, 1, 3, 5, 7, 9, 11, 11, 11, 11, 9, 7, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'long-ears',
+  },
+  lumi: {
+    rows: [0, 2, 6, 10, 14, 14, 14, 14, 14, 14, 12, 10, 8, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'sparkle',
+  },
+  tavo: {
+    rows: [0, 4, 8, 12, 14, 14, 14, 14, 14, 14, 12, 10, 8, 0],
+    eyeRow: 6,
+    eyeGap: 3,
+    feature: 'brows',
+  },
+  rufo: {
+    rows: [0, 3, 7, 11, 14, 14, 14, 14, 12, 12, 10, 8, 6, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'hair',
+  },
+  grin: {
+    rows: [0, 4, 8, 12, 14, 14, 14, 14, 14, 12, 10, 8, 0, 0],
+    eyeRow: 6,
+    eyeGap: 3,
+    feature: 'teeth',
+  },
+  chopo: {
+    rows: [0, 2, 4, 8, 10, 12, 12, 12, 10, 10, 8, 6, 4, 0],
+    eyeRow: 6,
+    eyeGap: 2,
+    feature: 'bags',
+  },
+};
+
+const SPRITE_SIZE = 14;
+
+const drawEyes = (
+  ctx: Ctx,
+  x: number,
+  y: number,
+  art: CharacterArt,
+  mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead',
+  palette: LcdPalette,
+): void => {
+  const eyeY = y + art.eyeRow;
+  const left = x + 7 - art.eyeGap;
+  const right = x + 7 + art.eyeGap;
+
+  if (mood === 'sleep') {
+    rect(ctx, left - 1, eyeY + 1, 3, 1, palette.background);
+    rect(ctx, right - 1, eyeY + 1, 3, 1, palette.background);
+    return;
+  }
+
+  if (mood === 'sick' || mood === 'dead') {
+    for (const eyeX of [left, right]) {
+      rect(ctx, eyeX - 1, eyeY, 1, 1, palette.background);
+      rect(ctx, eyeX + 1, eyeY, 1, 1, palette.background);
+      rect(ctx, eyeX, eyeY + 1, 1, 1, palette.background);
+      rect(ctx, eyeX - 1, eyeY + 2, 1, 1, palette.background);
+      rect(ctx, eyeX + 1, eyeY + 2, 1, 1, palette.background);
+    }
+    return;
+  }
+
+  rect(ctx, left - 1, eyeY, 2, 2, palette.background);
+  rect(ctx, right - 1, eyeY, 2, 2, palette.background);
+
+  if (mood === 'happy') {
+    rect(ctx, x + 5, eyeY + 4, 1, 1, palette.background);
+    rect(ctx, x + 6, eyeY + 5, 3, 1, palette.background);
+    rect(ctx, x + 9, eyeY + 4, 1, 1, palette.background);
+  }
+
+  if (mood === 'sad') {
+    rect(ctx, x + 6, eyeY + 5, 3, 1, palette.background);
+  }
+};
+
+const drawFeature = (
+  ctx: Ctx,
+  x: number,
+  y: number,
+  art: CharacterArt,
+  palette: LcdPalette,
+): void => {
+  switch (art.feature) {
+    case 'ears':
+      rect(ctx, x + 1, y, 2, 4, palette.ink);
+      rect(ctx, x + 11, y, 2, 4, palette.ink);
+      break;
+    case 'long-ears':
+      rect(ctx, x + 1, y - 2, 2, 6, palette.ink);
+      rect(ctx, x + 11, y - 2, 2, 6, palette.ink);
+      break;
+    case 'antenna':
+      rect(ctx, x + 7, y - 3, 1, 4, palette.ink);
+      rect(ctx, x + 6, y - 4, 3, 2, palette.ink);
+      break;
+    case 'beak':
+      rect(ctx, x + 6, y + 9, 3, 2, palette.mid);
+      break;
+    case 'tail':
+      rect(ctx, x + 13, y + 8, 2, 3, palette.ink);
+      break;
+    case 'hair':
+      rect(ctx, x + 3, y + 1, 2, 1, palette.ink);
+      rect(ctx, x + 7, y, 2, 1, palette.ink);
+      rect(ctx, x + 10, y + 1, 2, 1, palette.ink);
+      break;
+    case 'brows':
+      rect(ctx, x + 4, y + 5, 2, 1, palette.ink);
+      rect(ctx, x + 9, y + 5, 2, 1, palette.ink);
+      break;
+    case 'teeth':
+      rect(ctx, x + 5, y + 10, 1, 1, palette.background);
+      rect(ctx, x + 8, y + 10, 1, 1, palette.background);
+      break;
+    case 'bags':
+      rect(ctx, x + 4, y + 9, 2, 1, palette.mid);
+      rect(ctx, x + 9, y + 9, 2, 1, palette.mid);
+      break;
+    case 'sparkle':
+      rect(ctx, x + 11, y + 2, 1, 1, palette.light);
+      rect(ctx, x + 10, y + 3, 3, 1, palette.light);
+      break;
+    case 'spots':
+      rect(ctx, x + 4, y + 4, 2, 2, palette.background);
+      rect(ctx, x + 9, y + 7, 2, 2, palette.background);
+      rect(ctx, x + 5, y + 10, 1, 1, palette.background);
+      break;
+  }
+};
+
+const drawCharacter = (
+  ctx: Ctx,
+  characterId: string,
+  mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead',
+  frame: number,
+  x: number,
+  y: number,
+  palette: LcdPalette,
+): void => {
+  const art = ART[characterId] ?? ART['pip'];
+  if (art === undefined) {
+    return;
+  }
+
+  const bob = mood === 'idle' || mood === 'happy' ? (frame % 16 < 8 ? 0 : -1) : 0;
+  const top = y + bob;
+
+  for (let row = 0; row < art.rows.length; row += 1) {
+    const width = art.rows[row] ?? 0;
+    if (width > 0) {
+      rect(ctx, x + Math.floor((SPRITE_SIZE - width) / 2), top + row, width, 1, palette.ink);
+    }
+  }
+
+  drawFeature(ctx, x, top, art, palette);
+
+  if (art.eyeRow >= 0) {
+    drawEyes(ctx, x, top, art, mood, palette);
+  }
+
+  if (mood === 'sleep') {
+    drawMap(ctx, ICONS.sleep, x + 11, top - 6, palette.mid);
+  }
+};
+
+const drawStatusBar = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+  const vm = toViewModel(save.pet);
+
+  for (let index = 0; index < vm.hungerMax; index += 1) {
+    drawMap(
+      ctx,
+      index < vm.hunger ? ICONS.heartFull : ICONS.heartEmpty,
+      2 + index * 6,
+      1,
+      palette.ink,
+    );
+  }
+  for (let index = 0; index < vm.happinessMax; index += 1) {
+    drawMap(
+      ctx,
+      index < vm.happiness ? ICONS.heartFull : ICONS.heartEmpty,
+      33 + index * 6,
+      1,
+      palette.ink,
+    );
+  }
+};
+
+const drawSelection = (
+  ctx: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  palette: LcdPalette,
+  frame: number,
+): void => {
+  if (frame % 32 < 22) {
+    rect(ctx, x, y, w, 1, palette.mid);
+    rect(ctx, x, y + h - 1, w, 1, palette.mid);
+    rect(ctx, x, y, 1, h, palette.mid);
+    rect(ctx, x + w - 1, y, 1, h, palette.mid);
+  }
+};
+
+const renderPet = (ctx: Ctx, save: Save, frame: number, palette: LcdPalette): void => {
+  const pet = save.pet;
+  const vm = toViewModel(pet);
+
+  drawStatusBar(ctx, save, palette);
+
+  rect(ctx, 0, 38, LCD_WIDTH, 1, palette.mid);
+
+  const mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead' =
+    pet.stage === 'dead'
+      ? 'dead'
+      : pet.activity === 'sleeping'
+        ? 'sleep'
+        : pet.sick
+          ? 'sick'
+          : pet.happiness <= 1 || pet.hunger === 0
+            ? 'sad'
+            : pet.happiness >= 3
+              ? 'happy'
+              : 'idle';
+
+  drawCharacter(ctx, pet.characterId, mood, frame, 25, 23, palette);
+
+  for (let index = 0; index < pet.poop; index += 1) {
+    drawMap(ctx, ICONS.poop, 3 + index * 6, 41, palette.ink);
+  }
+
+  if (vm.needsAttention && pet.stage !== 'dead' && frame % 32 < 20) {
+    drawMap(ctx, ICONS.alert, 56, 41, palette.ink);
+  }
+
+  if (pet.sick && pet.stage !== 'dead') {
+    drawMap(ctx, ICONS.skull, 57, 8, palette.ink);
+  }
+};
+
+const renderMenu = (
+  ctx: Ctx,
+  screen: { kind: 'menu'; index: number },
+  frame: number,
+  palette: LcdPalette,
+): void => {
+  for (let index = 0; index < MENU_ICONS.length; index += 1) {
+    const column = index % 4;
+    const row = Math.floor(index / 4);
+    const cellX = column * 16 + 1;
+    const cellY = row * 20 + 4;
+
+    drawMap(ctx, MENU_ICONS[index] ?? ICONS.bowl, cellX + 4, cellY + 4, palette.ink);
+    if (index === screen.index) {
+      drawSelection(ctx, cellX, cellY, 15, 17, palette, frame);
+    }
+  }
+};
+
+const renderFood = (
+  ctx: Ctx,
+  screen: { kind: 'food'; index: number; count: number },
+  frame: number,
+  palette: LcdPalette,
+): void => {
+  const icons = [ICONS.bowl, ICONS.candy] as const;
+
+  for (let index = 0; index < Math.min(2, screen.count); index += 1) {
+    const x = 10 + index * 26;
+    drawMap(ctx, icons[index] ?? ICONS.bowl, x, 14, palette.ink, 2);
+    if (index === screen.index) {
+      drawSelection(ctx, x - 3, 10, 20, 22, palette, frame);
+    }
+  }
+
+  rect(ctx, 16, 38, 32, 1, palette.mid);
+};
+
+const renderStatus = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+  const pet = save.pet;
+  const days = Math.floor(pet.ageMinutes / (24 * 60));
+
+  drawMap(ctx, ICONS.heartFull, 6, 5, palette.ink);
+  drawNumber(ctx, days, 16, 5, 2, palette.ink);
+
+  drawMap(ctx, ICONS.scale, 6, 15, palette.ink);
+  drawNumber(ctx, pet.weight, 16, 15, 2, palette.ink);
+
+  const segments = 12;
+  const filled = Math.round((pet.discipline / 100) * segments);
+  for (let index = 0; index < segments; index += 1) {
+    rect(ctx, 6 + index * 4, 26, 3, 4, index < filled ? palette.ink : palette.mid);
+  }
+
+  drawMap(ctx, ICONS.egg, 6, 36, palette.ink);
+  drawNumber(ctx, pet.generation, 16, 36, 2, palette.ink);
+};
+
+const renderDead = (ctx: Ctx, frame: number, palette: LcdPalette): void => {
+  drawMap(ctx, ICONS.skull, 27, 6, palette.ink, 2);
+  drawMap(ctx, ICONS.egg, 25, 28, palette.ink, 2);
+  drawSelection(ctx, 22, 25, 22, 22, palette, frame);
+};
+
+export const renderLcd = (ctx: Ctx, state: LcdState): void => {
+  ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
+  rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, state.palette.background);
+  ctx.imageSmoothingEnabled = false;
+
+  switch (state.screen.kind) {
+    case 'pet':
+      renderPet(ctx, state.save, state.frame, state.palette);
+      break;
+    case 'menu':
+      renderMenu(ctx, state.screen, state.frame, state.palette);
+      break;
+    case 'food':
+      renderFood(ctx, state.screen, state.frame, state.palette);
+      break;
+    case 'status':
+      renderStatus(ctx, state.save, state.palette);
+      break;
+    case 'dead':
+      renderDead(ctx, state.frame, state.palette);
+      break;
+  }
+};

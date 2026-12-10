@@ -19,10 +19,30 @@
           width="64"
           height="48"
           role="img"
-          aria-label="Pantalla LCD de Flicky. Un huevo descansa esperando eclosionar."
+          aria-label="Pantalla LCD de Flicky"
         ></canvas>
+        <div class="controls" aria-label="Controles del dispositivo">
+          <button type="button" data-key="A" aria-label="Botón A: menú y mover">
+            <span>A</span>
+          </button>
+          <button type="button" data-key="B" aria-label="Botón B: elegir">
+            <span>B</span>
+          </button>
+          <button type="button" data-key="C" aria-label="Botón C: atrás">
+            <span>C</span>
+          </button>
+        </div>
       </div>
-      <p class="hint">Flicky · fundaciones</p>
+      <p id="hint" class="hint" aria-live="polite">Cargando Flicky…</p>
+      <section id="debug" class="debug" hidden>
+        <h2>Debug</h2>
+        <div class="debug-actions">
+          <button type="button" data-hours="1">+1 h</button>
+          <button type="button" data-hours="6">+6 h</button>
+          <button type="button" data-hours="24">+24 h</button>
+        </div>
+        <pre id="debug-state"></pre>
+      </section>
     </main>
     <script type="module" src="/src/composition/main.ts"></script>
   </body>
