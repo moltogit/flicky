@@ -1,11 +1,68 @@
-import type { Clock } from '../application/ports/clock';
+import { NoopAudio } from '../adapters/audio/noop-audio';
 import { BrowserClock } from '../adapters/clock/browser-clock';
+import { defaultCatalogs, defaultPack } from '../adapters/content/default-pack';
+import { toCharacterCatalog, toFoods } from '../adapters/content/pack-catalog';
+import { CatalogTranslator } from '../adapters/i18n/catalog-translator';
+import { MemoryEventLog } from '../adapters/logging/memory-log';
+import { LocalStoragePetRepository } from '../adapters/persistence/local-storage-repo';
+import { MemoryPetRepository } from '../adapters/persistence/memory-repo';
+import { CryptoRandom } from '../adapters/random/crypto-random';
+import type { AudioPort } from '../application/ports/audio';
+import type { PetRepository } from '../application/ports/pet-repository';
+import type { Translator } from '../application/ports/translator';
+import { startNewGame, type PackMeta } from '../application/use-cases/new-game';
+import type { GameDeps } from '../application/game-context';
+import type { Food } from '../core/model/food';
+import type { Save } from '../core/model/save';
+import type { Locale } from '../core/model/settings';
+import type { DomainError } from '../core/result';
+import type { Result } from '../core/result';
+import type { PackDto } from '../schemas/pack';
 
 export interface Container {
-  readonly clock: Clock;
+  readonly deps: GameDeps;
+  readonly pack: PackDto;
+  readonly foods: readonly Food[];
+  readonly translator: Translator;
+  readonly audio: AudioPort;
+  readonly newGame: () => Promise<Result<Save, DomainError>>;
 }
 
+const detectLocale = (): Locale => {
+  const language = typeof navigator === 'undefined' ? 'es' : navigator.language.toLowerCase();
+  return language.startsWith('en') ? 'en' : 'es';
+};
+
+const createRepository = (): PetRepository => {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return new LocalStoragePetRepository(localStorage);
+    }
+  } catch {
+    // Almacenamiento bloqueado (modo privado): se juega en memoria.
+  }
+  return new MemoryPetRepository();
+};
+
 /** Composition root: único lugar que conoce implementaciones concretas. */
-export const createContainer = (): Container => ({
-  clock: new BrowserClock(),
-});
+export const createContainer = (): Container => {
+  const pack = defaultPack;
+  const deps: GameDeps = {
+    clock: new BrowserClock(),
+    random: new CryptoRandom(),
+    repository: createRepository(),
+    log: new MemoryEventLog(),
+    balance: pack.balance,
+    catalog: toCharacterCatalog(pack),
+  };
+  const meta: PackMeta = { id: pack.id, version: pack.version };
+
+  return {
+    deps,
+    pack,
+    foods: toFoods(pack),
+    translator: new CatalogTranslator(defaultCatalogs, detectLocale()),
+    audio: new NoopAudio(),
+    newGame: startNewGame(deps, meta),
+  };
+};
