@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b120d;
+  --frame: #1d2a1f;
+  --frame-edge: #0f1a12;
+  --lcd: #c9d8b6;
+  --ink: #0f1a12;
+  --text: #c9d8b6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 20%, #16241a 0%, var(--bg) 60%), var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.shell {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 2rem 1rem;
+}
+
+.device {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background: linear-gradient(160deg, #253528 0%, var(--frame) 55%, #16201a 100%);
+  border: 1px solid #2f4533;
+  border-radius: 46% 46% 42% 42% / 34% 34% 46% 46%;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 55%),
+    inset 0 2px 0 rgb(255 255 255 / 6%),
+    inset 0 -18px 40px rgb(0 0 0 / 45%);
+}
+
+canvas#lcd {
+  display: block;
+  width: min(72vw, 512px);
+  aspect-ratio: 4 / 3;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  background: var(--lcd);
+  box-shadow:
+    inset 0 0 0 4px var(--frame-edge),
+    inset 0 0 28px rgb(15 26 18 / 35%);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}

@@ -1,0 +1,27 @@
+name: Mejora
+description: Nueva mecánica, contenido o ajuste
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Qué cambiaría y cómo se notaría en el juego.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Alcance
+      options:
+        - MVP 1.0
+        - Post-1.0
+        - Fuera de alcance
+    validations:
+      required: true
