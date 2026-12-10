@@ -2,6 +2,8 @@
 
 Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre en tiempo real.
 
+**Demo:** https://moltogit.github.io/flicky/
+
 > Estado: **M0 — fundaciones**. El repositorio contiene el esqueleto arquitectónico, el pipeline de calidad y el arranque de la pantalla LCD. El juego llega en M1–M3.
 
 ## Stack
@@ -58,4 +60,4 @@ Decisiones: [`docs/adr/`](docs/adr). Flujo de trabajo: [`docs/development.md`](d
 
 ## Hosting
 
-El workflow de GitHub Pages está listo pero **desactivado por defecto**: Pages no está disponible para repositorios privados en el plan actual. Para publicar, habilita Pages con origen «GitHub Actions» y define la variable de repositorio `ENABLE_PAGES=true`. Alternativa sin cambiar la visibilidad: Cloudflare Pages o Netlify sobre el mismo build estático.
+GitHub Pages sirve el build en **https://moltogit.github.io/flicky/** con `VITE_BASE=/flicky/`. Cada push a `main` reconstruye y publica tras un `verify` verde. La variable de repositorio `ENABLE_PAGES=true` actúa como interruptor: si se elimina, el job de deploy se salta sin romper CI.
