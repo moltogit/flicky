@@ -1,0 +1,19 @@
+{
+  "pack.default": "Flicky (default pack)",
+  "char.egg-01": "Egg",
+  "char.pip": "Pip",
+  "char.bolo": "Bolo",
+  "char.pepa": "Pepa",
+  "char.tizo": "Tizo",
+  "char.momi": "Momi",
+  "char.nilo": "Nilo",
+  "char.lumi": "Lumi",
+  "char.tavo": "Tavo",
+  "char.rufo": "Rufo",
+  "char.grin": "Grin",
+  "char.chopo": "Chopo",
+  "food.meal-basic": "Basic meal",
+  "food.meal-premium": "Premium meal",
+  "food.snack-sweet": "Sweet treat",
+  "food.snack-fruit": "Fruit"
+}

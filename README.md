@@ -8,11 +8,12 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 
 ## Estado de hitos
 
-| Hito             | Estado                                               |
-| ---------------- | ---------------------------------------------------- |
-| M0 — Fundaciones | ✅ repo, CI, fronteras, deploy en Pages              |
-| M1 — Contratos   | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007 |
-| M1 — Dominio     | 🔄 reglas, máquina de estados y casos de uso         |
+| Hito                     | Estado                                                         |
+| ------------------------ | -------------------------------------------------------------- |
+| M0 — Fundaciones         | ✅ repo, CI, fronteras, deploy en Pages                        |
+| M1 — Contratos           | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007           |
+| M1 — Storage y contenido | ✅ adaptadores memory/localStorage, pack `default` y validador |
+| M1 — Dominio             | 🔄 reglas, máquina de estados y casos de uso                   |
 
 ## Stack
 
@@ -33,20 +34,21 @@ npm run verify     # puerta de calidad completa
 
 ## Scripts
 
-| Script                  | Qué hace                              |
-| ----------------------- | ------------------------------------- |
-| `npm run dev`           | Servidor de desarrollo                |
-| `npm run build`         | Typecheck + build de producción       |
-| `npm run preview`       | Sirve el build                        |
-| `npm run typecheck`     | `tsc --noEmit`                        |
-| `npm run lint`          | ESLint con reglas de fronteras        |
-| `npm run format`        | Prettier                              |
-| `npm run test`          | Vitest                                |
-| `npm run test:coverage` | Vitest con cobertura                  |
-| `npm run test:e2e`      | Playwright (requiere `npm run build`) |
-| `npm run deps:check`    | dependency-cruiser                    |
-| `npm run size`          | Presupuesto de bundle                 |
-| `npm run verify`        | Todo lo anterior en orden             |
+| Script                     | Qué hace                              |
+| -------------------------- | ------------------------------------- |
+| `npm run dev`              | Servidor de desarrollo                |
+| `npm run build`            | Typecheck + build de producción       |
+| `npm run preview`          | Sirve el build                        |
+| `npm run typecheck`        | `tsc --noEmit`                        |
+| `npm run lint`             | ESLint con reglas de fronteras        |
+| `npm run format`           | Prettier                              |
+| `npm run test`             | Vitest                                |
+| `npm run test:coverage`    | Vitest con cobertura                  |
+| `npm run test:e2e`         | Playwright (requiere `npm run build`) |
+| `npm run deps:check`       | dependency-cruiser                    |
+| `npm run validate-content` | Valida el pack y sus referencias      |
+| `npm run size`             | Presupuesto de bundle                 |
+| `npm run verify`           | Todo lo anterior en orden             |
 
 ## Arquitectura
 
