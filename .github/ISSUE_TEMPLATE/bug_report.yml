@@ -1,0 +1,31 @@
+name: Bug
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Qué ocurre
+      description: Comportamiento observado y esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Abrir Flicky
+        2. Alimentar tres veces
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      description: Navegador, versión, móvil/escritorio, si es PWA instalada.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Consola o save
+      description: Pega errores y, si aplica, el código de partida exportado.
