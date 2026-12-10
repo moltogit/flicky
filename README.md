@@ -4,7 +4,15 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 
 **Demo:** https://moltogit.github.io/flicky/
 
-> Estado: **M0 — fundaciones**. El repositorio contiene el esqueleto arquitectónico, el pipeline de calidad y el arranque de la pantalla LCD. El juego llega en M1–M3.
+> Estado: **M1 — contratos congelados**. El modelo de dominio, los puertos y los esquemas de save/pack ya existen. La simulación completa llega en el resto de M1 y M3.
+
+## Estado de hitos
+
+| Hito             | Estado                                               |
+| ---------------- | ---------------------------------------------------- |
+| M0 — Fundaciones | ✅ repo, CI, fronteras, deploy en Pages              |
+| M1 — Contratos   | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007 |
+| M1 — Dominio     | 🔄 reglas, máquina de estados y casos de uso         |
 
 ## Stack
 
@@ -52,7 +60,7 @@ src/
 
 Regla de dependencias: `composition → adapters → application → core`. Se verifica con ESLint (`boundaries/dependencies`) y con dependency-cruiser, y hay tests que prueban que un import prohibido falla.
 
-Decisiones: [`docs/adr/`](docs/adr). Flujo de trabajo: [`docs/development.md`](docs/development.md). Plan completo: [`docs/plan.md`](docs/plan.md).
+Decisiones: [`docs/adr/`](docs/adr). Contratos congelados: [`docs/contracts.md`](docs/contracts.md). Flujo de trabajo: [`docs/development.md`](docs/development.md). Plan completo: [`docs/plan.md`](docs/plan.md).
 
 ## Ramas
 
