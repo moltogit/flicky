@@ -1,0 +1,82 @@
+import type { BalanceDto, PackDto } from '../../src/schemas/pack';
+
+export const validBalance: BalanceDto = {
+  eggHatchMinutes: 5,
+  babyMinutes: 60,
+  childMinutes: 1440,
+  teenMinutes: 2880,
+  adultMinDays: 5,
+  adultMaxDays: 10,
+  initialHunger: 3,
+  initialHappiness: 3,
+  initialWeight: 5,
+  hungerDecayMinutes: 40,
+  happinessDecayMinutes: 25,
+  sleepStartHour: 21,
+  sleepEndHour: 9,
+  sleepDecayMultiplier: 0.5,
+  poopIntervalMinutesMin: 180,
+  poopIntervalMinutesMax: 240,
+  sicknessBasePerHour: 0.005,
+  sicknessPerPoopPerHour: 0.02,
+  sicknessHungerPerHour: 0.05,
+  sicknessMaxPerHour: 0.25,
+  attentionIntervalMinutes: 10,
+  careMistakeAfterMinutes: 15,
+  disciplineScoldGain: 25,
+  maxDiscipline: 100,
+  neglectDeathHours: 12,
+  sicknessDeathHours: 6,
+  weightPerMeal: 1,
+  weightPerSnack: 2,
+  weightPerGame: -1,
+  overweightThreshold: 30,
+  absenceCapHours: 48,
+  absenceMaxCareMistakes: 3,
+};
+
+export const validPack: PackDto = {
+  id: 'default',
+  version: '1.0.0',
+  nameKey: 'pack.default',
+  characters: [
+    {
+      id: 'pip',
+      stage: 'baby',
+      nameKey: 'char.pip',
+      sprite: 'pip',
+      animations: {
+        idle: { frames: 2, ms: 500 },
+        happy: { frames: 2, ms: 250 },
+      },
+      evolution: { from: ['egg-01'], rule: 'always' },
+      weightBand: { min: 1, max: 10 },
+    },
+  ],
+  foods: [
+    {
+      id: 'meal-basic',
+      nameKey: 'food.meal-basic',
+      kind: 'meal',
+      hunger: 1,
+      happiness: 0,
+      weight: 1,
+    },
+  ],
+  balance: validBalance,
+  palette: {
+    background: '#c9d8b6',
+    ink: '#0f1a12',
+    mid: '#6f8f6a',
+    light: '#e8f0d8',
+  },
+  audio: {
+    select: 'square',
+    attention: 'triangle',
+  },
+  flags: {
+    minigames: true,
+    notifications: false,
+    debugPanel: false,
+  },
+};

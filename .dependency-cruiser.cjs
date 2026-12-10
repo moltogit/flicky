@@ -16,6 +16,13 @@ module.exports = {
       to: { path: '^src/(adapters|composition)' },
     },
     {
+      name: 'application-no-schemas',
+      comment: 'La validación de formatos de disco vive en adaptadores, no en la aplicación.',
+      severity: 'error',
+      from: { path: '^src/application' },
+      to: { path: '^src/schemas' },
+    },
+    {
       name: 'no-circular',
       comment: 'Sin dependencias circulares.',
       severity: 'error',

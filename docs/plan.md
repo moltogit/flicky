@@ -777,7 +777,7 @@ M2 arranca en cuanto exista el contrato de `view-model`; M6 en cuanto exista el 
 Antes de paralelizar se congelan:
 
 - `core/model` tipos + Value Objects
-- `core/ports/*`
+- `application/ports/*`
 - `core/events/*`
 - `application/view-model.ts` (forma exacta)
 - `schemas/` (save, pack, balance)
@@ -790,7 +790,7 @@ Cambiar un contrato después exige ADR + bump de versión + actualización de to
 
 | Oleada | Paquetes paralelos                                                                                                                                                               | Depende de | Archivos (disjuntos)                                           |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
-| 0      | Scaffolding + contratos                                                                                                                                                          | —          | repo, configs, `core/model`, `core/ports`, `schemas/`          |
+| 0      | Scaffolding + contratos                                                                                                                                                          | —          | repo, configs, `core/model`, `application/ports`, `schemas/`   |
 | 1      | A. Reglas de dominio + tests · B. Pack de contenido + i18n + `validate-content` · C. Storage + migraciones + contrato de repos · D. Render/audio con fixtures · E. CI/ADR/README | Contratos  | `core/rules`, `content/`, `adapters/storage`, `adapters/render | audio`, `.github`/`docs` |
 | 2      | F. Casos de uso + container (integrador) · G. UI shell + input · H. E2E desde criterios · I. CLI de balance + Tuning Lab                                                         | Oleada 1   | `application`, `ui`, `tests/e2e`, `scripts`                    |
 | 3      | J. Arte 12 personajes · K. SFX/melodía · L. Traducción EN · M. Accesibilidad/rendimiento · N. Offline/PWA (M6)                                                                   | M3 / M4    | `public/`, `content/packs`, `adapters/audio`, `i18n`, docs     |

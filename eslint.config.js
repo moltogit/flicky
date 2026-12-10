@@ -40,6 +40,7 @@ export default tseslint.config(
         { type: 'core', pattern: 'src/core/**' },
         { type: 'application', pattern: 'src/application/**' },
         { type: 'adapters', pattern: 'src/adapters/**' },
+        { type: 'schemas', pattern: 'src/schemas/**' },
         { type: 'composition', pattern: 'src/composition/**' },
       ],
       'boundaries/ignore': ['**/*.test.ts', '**/*.spec.ts'],
@@ -69,6 +70,7 @@ export default tseslint.config(
                 { to: { element: { type: 'core' } } },
                 { to: { element: { type: 'application' } } },
                 { to: { element: { type: 'adapters' } } },
+                { to: { element: { type: 'schemas' } } },
               ],
             },
             {
@@ -77,6 +79,7 @@ export default tseslint.config(
                 { to: { element: { type: 'core' } } },
                 { to: { element: { type: 'application' } } },
                 { to: { element: { type: 'adapters' } } },
+                { to: { element: { type: 'schemas' } } },
                 { to: { element: { type: 'composition' } } },
               ],
             },
