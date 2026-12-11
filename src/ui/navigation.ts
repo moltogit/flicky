@@ -17,13 +17,17 @@ export interface UiState {
   readonly screen: ScreenKind;
   readonly menuIndex: number;
   readonly foodIndex: number;
+  readonly recordsPage: number;
 }
 
 export const initialState: UiState = {
   screen: 'pet',
   menuIndex: 0,
   foodIndex: 0,
+  recordsPage: 0,
 };
+
+export const RECORD_PAGES = 4;
 
 const wrap = (index: number, delta: number, length: number): number =>
   (index + delta + length) % length;
@@ -40,7 +44,7 @@ export const pressA = (state: UiState, foodCount: number): UiState => {
     case 'food':
       return { ...state, foodIndex: wrap(state.foodIndex, 1, Math.max(1, foodCount)) };
     case 'status':
-      return { ...state, screen: 'pet' };
+      return { ...state, recordsPage: (state.recordsPage + 1) % RECORD_PAGES };
     case 'dead':
       return state;
   }

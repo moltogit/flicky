@@ -1,5 +1,7 @@
 import type { Save } from '../../core/model/save';
 import { toViewModel } from '../../application/view-model';
+import { ACHIEVEMENT_IDS } from '../../core/rules/achievements';
+import { careScorePercent } from '../../core/rules/scoring';
 
 export const LCD_WIDTH = 64;
 export const LCD_HEIGHT = 48;
@@ -15,7 +17,8 @@ export type LcdScreen =
   | { readonly kind: 'pet' }
   | { readonly kind: 'menu'; readonly index: number }
   | { readonly kind: 'food'; readonly index: number; readonly count: number }
-  | { readonly kind: 'status' }
+  | { readonly kind: 'records'; readonly page: number }
+  | { readonly kind: 'evolving'; readonly characterId: string }
   | { readonly kind: 'dead' };
 
 export interface LcdState {
@@ -23,6 +26,7 @@ export interface LcdState {
   readonly screen: LcdScreen;
   readonly frame: number;
   readonly palette: LcdPalette;
+  readonly characters: readonly string[];
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -67,6 +71,8 @@ const ICONS = {
   broom: ['.....#.', '....#..', '...#...', '..##...', '.#####.', '#######', '.#####.'],
   shout: ['#####..', '#...#..', '#.#.#..', '#...#..', '##.##..', '.......', '.......'],
   gear: ['..#.#..', '.#####.', '##...##', '#..#..#', '##...##', '.#####.', '..#.#..'],
+  star: ['...#...', '..###..', '#######', '.#####.', '..###..', '.#.#.#.', '.......'],
+  trophy: ['#######', '#.....#', '.#####.', '..###..', '..###..', '.#####.', '.......'],
 } as const;
 
 const MENU_ICONS = [
@@ -451,7 +457,7 @@ const renderFood = (
   rect(ctx, 16, 38, 32, 1, palette.mid);
 };
 
-const renderStatus = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+const renderStatusPage = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
   const pet = save.pet;
   const days = Math.floor(pet.ageMinutes / (24 * 60));
 
@@ -471,10 +477,147 @@ const renderStatus = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
   drawNumber(ctx, pet.generation, 16, 36, 2, palette.ink);
 };
 
-const renderDead = (ctx: Ctx, frame: number, palette: LcdPalette): void => {
-  drawMap(ctx, ICONS.skull, 27, 6, palette.ink, 2);
-  drawMap(ctx, ICONS.egg, 25, 28, palette.ink, 2);
-  drawSelection(ctx, 22, 25, 22, 22, palette, frame);
+const renderHistoryPage = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+  const record = save.history[save.history.length - 1];
+
+  if (record === undefined) {
+    drawMap(ctx, ICONS.egg, 27, 16, palette.mid, 2);
+    return;
+  }
+
+  drawCharacter(ctx, record.characterId, 'idle', 0, 3, 6, palette);
+
+  drawMap(ctx, ICONS.egg, 22, 8, palette.ink);
+  drawNumber(ctx, record.generation, 30, 8, 2, palette.ink);
+
+  drawMap(ctx, ICONS.heartFull, 22, 18, palette.ink);
+  drawNumber(ctx, record.careScore, 30, 18, 3, palette.ink);
+
+  const causeIcon =
+    record.cause === 'sickness'
+      ? ICONS.skull
+      : record.cause === 'neglect'
+        ? ICONS.alert
+        : ICONS.heartFull;
+  drawMap(ctx, causeIcon, 48, 14, palette.ink);
+};
+
+const drawSilhouette = (
+  ctx: Ctx,
+  characterId: string,
+  x: number,
+  y: number,
+  color: string,
+): void => {
+  const art = ART[characterId] ?? ART['pip'];
+  if (art === undefined) {
+    return;
+  }
+
+  for (let row = 0; row < art.rows.length; row += 1) {
+    const width = art.rows[row] ?? 0;
+    if (width > 0) {
+      rect(ctx, x + Math.floor((SPRITE_SIZE - width) / 2), y + row, width, 1, color);
+    }
+  }
+};
+
+const renderEncyclopediaPage = (
+  ctx: Ctx,
+  save: Save,
+  characters: readonly string[],
+  palette: LcdPalette,
+): void => {
+  const visible = characters.slice(0, 12);
+
+  for (let index = 0; index < visible.length; index += 1) {
+    const character = visible[index];
+    if (character === undefined) {
+      continue;
+    }
+
+    const column = index % 4;
+    const row = Math.floor(index / 4);
+    const x = column * 16 + 1;
+    const y = row * 16 + 1;
+
+    if (save.unlocked.some((id) => id === character)) {
+      drawCharacter(ctx, character, 'idle', 0, x, y + 1, palette);
+    } else {
+      drawSilhouette(ctx, character, x, y + 1, palette.mid);
+    }
+  }
+};
+
+const renderAchievementsPage = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+  for (let index = 0; index < ACHIEVEMENT_IDS.length; index += 1) {
+    const id = ACHIEVEMENT_IDS[index];
+    if (id === undefined) {
+      continue;
+    }
+
+    const column = index % 4;
+    const row = Math.floor(index / 4);
+    const x = 4 + column * 15;
+    const y = 6 + row * 22;
+    const earned = save.achievements.includes(id);
+
+    drawMap(ctx, ICONS.trophy, x, y, earned ? palette.ink : palette.mid);
+  }
+};
+
+const renderRecords = (
+  ctx: Ctx,
+  save: Save,
+  page: number,
+  characters: readonly string[],
+  palette: LcdPalette,
+): void => {
+  switch (page) {
+    case 1:
+      renderHistoryPage(ctx, save, palette);
+      break;
+    case 2:
+      renderEncyclopediaPage(ctx, save, characters, palette);
+      break;
+    case 3:
+      renderAchievementsPage(ctx, save, palette);
+      break;
+    case 0:
+    default:
+      renderStatusPage(ctx, save, palette);
+      break;
+  }
+};
+
+const renderDead = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
+  const ageDays = Math.floor(save.pet.ageMinutes / (24 * 60));
+  const care = careScorePercent(save.pet);
+
+  drawMap(ctx, ICONS.skull, 27, 2, palette.ink, 2);
+  drawCharacter(ctx, save.pet.characterId, 'dead', 0, 25, 14, palette);
+
+  drawMap(ctx, ICONS.egg, 4, 34, palette.ink);
+  drawNumber(ctx, ageDays, 12, 34, 2, palette.ink);
+
+  drawMap(ctx, ICONS.heartFull, 32, 34, palette.ink);
+  drawNumber(ctx, care, 40, 34, 3, palette.ink);
+};
+
+const renderEvolving = (
+  ctx: Ctx,
+  characterId: string,
+  frame: number,
+  palette: LcdPalette,
+): void => {
+  if (frame % 16 < 10) {
+    drawMap(ctx, ICONS.star, 4, 4, palette.mid);
+    drawMap(ctx, ICONS.star, 53, 4, palette.mid);
+    drawMap(ctx, ICONS.star, 4, 36, palette.mid);
+    drawMap(ctx, ICONS.star, 53, 36, palette.mid);
+  }
+
+  drawCharacter(ctx, characterId, 'happy', frame, 25, 18, palette);
 };
 
 export const renderLcd = (ctx: Ctx, state: LcdState): void => {
@@ -492,11 +635,14 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
     case 'food':
       renderFood(ctx, state.screen, state.frame, state.palette);
       break;
-    case 'status':
-      renderStatus(ctx, state.save, state.palette);
+    case 'records':
+      renderRecords(ctx, state.save, state.screen.page, state.characters, state.palette);
+      break;
+    case 'evolving':
+      renderEvolving(ctx, state.screen.characterId, state.frame, state.palette);
       break;
     case 'dead':
-      renderDead(ctx, state.frame, state.palette);
+      renderDead(ctx, state.save, state.palette);
       break;
   }
 };

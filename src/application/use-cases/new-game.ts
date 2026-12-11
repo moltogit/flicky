@@ -42,13 +42,16 @@ export const startNewGame =
       poopAfterMinutes: randomPoopDelay(deps.balance, deps.random),
     });
 
-    const save = createSave({
-      pet,
-      now,
-      packId: pack.id,
-      packVersion: pack.version,
-      settings: DEFAULT_SETTINGS,
-    });
+    const save: Save = {
+      ...createSave({
+        pet,
+        now,
+        packId: pack.id,
+        packVersion: pack.version,
+        settings: DEFAULT_SETTINGS,
+      }),
+      unlocked: [egg.id],
+    };
 
     const saved = await deps.repository.save(save);
     if (!saved.ok) {

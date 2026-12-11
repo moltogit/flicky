@@ -46,9 +46,17 @@ describe('navegación de la UI', () => {
     expect(pressA(pressA(state, 2), 2).foodIndex).toBe(0);
   });
 
-  it('desde estado vuelve a la mascota con A', () => {
-    const status: UiState = { ...initialState, screen: 'status' };
+  it('desde estado recorre las páginas de registros con A', () => {
+    const status: UiState = { ...initialState, screen: 'status', recordsPage: 0 };
 
-    expect(pressA(status, 2).screen).toBe('pet');
+    expect(pressA(status, 2).recordsPage).toBe(1);
+    expect(pressA(pressA(status, 2), 2).recordsPage).toBe(2);
+    expect(pressA(pressA(pressA(pressA(status, 2), 2), 2), 2).recordsPage).toBe(0);
+  });
+
+  it('desde estado vuelve a la mascota con C', () => {
+    const status: UiState = { ...initialState, screen: 'status', recordsPage: 2 };
+
+    expect(pressC(status).screen).toBe('pet');
   });
 });

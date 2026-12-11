@@ -22,6 +22,8 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `rules/evolution.ts`       | Etapas, criterios, selección de personaje y longevidad                                                                                      |
 | `rules/tick.ts`            | `advanceTime()`: decaimiento, caca, enfermedad, atención, sueño y muerte                                                                    |
 | `rules/scoring.ts`         | Puntuación de cuidado 0–100                                                                                                                 |
+| `rules/achievements.ts`    | `AchievementId`, `ACHIEVEMENT_IDS`, `evaluateAchievements()`                                                                                |
+| `rules/poop.ts`            | `randomPoopDelay()`                                                                                                                         |
 
 ### Invariantes
 
@@ -69,6 +71,10 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 - `pack.ts`: `PackSchema` con personajes (`criteria` de evolución), comidas, balance, paleta, audio y flags.
 - La validación de disco ocurre en adaptadores (`save-codec.ts`), nunca en la aplicación.
 - `migrations.ts` encadena v1→v2 antes de decodificar.
+
+## Progreso persistido
+
+`Save` guarda `unlocked` (personajes vistos), `achievements` (ids) y `history` (`LifeRecord[]`). `runCommand` aplica `withProgress()` tras cada comando: desbloquea el personaje actual, evalúa logros y registra los nuevos eventos `achievement`.
 
 ## Reglas de cambio
 

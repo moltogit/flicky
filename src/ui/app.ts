@@ -10,6 +10,8 @@ import { scoldPet } from '../application/use-cases/scold';
 import { toggleLights } from '../application/use-cases/toggle-lights';
 import { createContainer } from '../composition/container';
 import type { Save } from '../core/model/save';
+import { ACHIEVEMENT_IDS } from '../core/rules/achievements';
+import { careScorePercent } from '../core/rules/scoring';
 import type { DomainError, Result } from '../core/result';
 import { initialState, menuItemAt, pressA, pressC, type UiState } from './navigation';
 
@@ -58,6 +60,9 @@ export const boot = async (): Promise<void> => {
   let frame = 0;
   let message = '';
   let muted = container.audio.isMuted();
+  let evolvingUntil = 0;
+  let evolvingCharacter = '';
+  const characters = container.pack.characters.map((character) => character.id);
 
   const days = (): number => (save === null ? 0 : Math.floor(save.pet.ageMinutes / (24 * 60)));
 
@@ -73,18 +78,34 @@ export const boot = async (): Promise<void> => {
       case 'food':
         return { kind: 'food', index: state.foodIndex, count: container.foods.length };
       case 'status':
-        return { kind: 'status' };
+        return { kind: 'records', page: state.recordsPage };
       case 'dead':
         return { kind: 'dead' };
     }
   };
 
+  const isEvolving = (): boolean => evolvingUntil > Date.now();
+
+  const screenForRender = (): LcdScreen =>
+    isEvolving() ? { kind: 'evolving', characterId: evolvingCharacter } : lcdScreen();
+
   const hintText = (): string => {
     if (save === null) {
       return message;
     }
+    if (isEvolving()) {
+      return t('ui.evolving', { character: t(`char.${evolvingCharacter}`) });
+    }
     if (save.pet.stage === 'dead') {
-      return message || t('ui.newEgg');
+      const care = careScorePercent(save.pet);
+      const cause = t(`death.${save.pet.deathCause ?? 'neglect'}`);
+      const memorial = t('ui.memorial', {
+        character: t(`char.${save.pet.characterId}`),
+        days: days(),
+        care,
+        cause,
+      });
+      return message.length > 0 ? message : `${memorial} · ${t('ui.newEgg')}`;
     }
     if (message.length > 0) {
       return message;
@@ -101,15 +122,48 @@ export const boot = async (): Promise<void> => {
         return `${food === undefined ? '' : t(`food.${food.id}`)} · ${t('ui.hintFood')}`;
       }
       case 'status':
-        return t('ui.statusLine', {
-          age: t('status.days', { days: days() }),
-          weight: save.pet.weight,
-          discipline: save.pet.discipline,
-          generation: save.pet.generation,
-        });
+        return recordsHint();
       case 'dead':
         return t('ui.newEgg');
     }
+  };
+
+  const recordsHint = (): string => {
+    const page = state.recordsPage;
+
+    if (page === 0) {
+      return t('ui.statusLine', {
+        age: t('status.days', { days: days() }),
+        weight: save?.pet.weight ?? 0,
+        discipline: save?.pet.discipline ?? 0,
+        generation: save?.pet.generation ?? 1,
+      });
+    }
+
+    if (page === 1) {
+      const record = save?.history[save.history.length - 1];
+      if (record === undefined) {
+        return t('history.empty');
+      }
+      return t('history.line', {
+        generation: record.generation,
+        character: t(`char.${record.characterId}`),
+        care: record.careScore,
+        cause: t(`death.${record.cause}`),
+      });
+    }
+
+    if (page === 2) {
+      return t('encyclopedia.progress', {
+        unlocked: save?.unlocked.length ?? 0,
+        total: characters.length,
+      });
+    }
+
+    return t('achievements.progress', {
+      earned: save?.achievements.length ?? 0,
+      total: ACHIEVEMENT_IDS.length,
+    });
   };
 
   const render = (): void => {
@@ -119,11 +173,14 @@ export const boot = async (): Promise<void> => {
       return;
     }
 
+    const screen = screenForRender();
+
     renderLcd(context, {
       save,
-      screen: lcdScreen(),
+      screen,
       frame,
       palette: container.pack.palette,
+      characters,
     });
 
     hint.textContent = hintText();
@@ -133,16 +190,20 @@ export const boot = async (): Promise<void> => {
     );
 
     const body = document.body;
-    body.dataset['screen'] = lcdScreen().kind;
+    body.dataset['screen'] = screen.kind;
     body.dataset['stage'] = save.pet.stage;
     body.dataset['character'] = save.pet.characterId;
+    body.dataset['page'] = String(state.recordsPage);
 
     if (!debugPanel.hidden) {
       debugState.textContent = JSON.stringify(
         {
-          screen: lcdScreen().kind,
+          screen: screen.kind,
+          page: state.recordsPage,
           lastTick: save.lastTick,
           pet: save.pet,
+          unlocked: save.unlocked,
+          achievements: save.achievements,
           events: deps.log.recent(8),
         },
         null,
@@ -157,10 +218,25 @@ export const boot = async (): Promise<void> => {
     return translated === key ? error.message : translated;
   };
 
+  const applySave = (next: Save): void => {
+    const previousStage = save?.pet.stage ?? null;
+    save = next;
+
+    if (
+      previousStage !== null &&
+      previousStage !== 'dead' &&
+      next.pet.stage !== 'dead' &&
+      previousStage !== next.pet.stage
+    ) {
+      evolvingCharacter = next.pet.characterId;
+      evolvingUntil = Date.now() + 1600;
+    }
+  };
+
   const execute = async (command: Promise<Result<Save, DomainError>>): Promise<void> => {
     const result = await command;
     if (result.ok) {
-      save = result.value;
+      applySave(result.value);
       message = '';
     } else {
       message = errorText(result.error);
@@ -225,7 +301,7 @@ export const boot = async (): Promise<void> => {
       if (key === 'B') {
         const result = await startNewGeneration(deps)();
         if (result.ok) {
-          save = result.value;
+          applySave(result.value);
           state = initialState;
           deps.log.clear();
         } else {
@@ -270,7 +346,7 @@ export const boot = async (): Promise<void> => {
     }
     const result = await advanceTimeUseCase(deps)();
     if (result.ok) {
-      save = result.value;
+      applySave(result.value);
     }
     render();
   };
@@ -318,7 +394,7 @@ export const boot = async (): Promise<void> => {
         const hours = Number(button.dataset['hours'] ?? '1');
         void debugAdvance(deps)(hours).then((result) => {
           if (result.ok) {
-            save = result.value;
+            applySave(result.value);
             message = '';
           } else {
             message = errorText(result.error);

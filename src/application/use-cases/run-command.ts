@@ -1,8 +1,9 @@
 import { fail } from '../../core/errors';
-import type { DomainEvent } from '../../core/events/domain-events';
+import { domainEvent, type DomainEvent } from '../../core/events/domain-events';
 import type { EpochMs } from '../../core/model/epoch';
 import type { Save } from '../../core/model/save';
 import { err, ok, type DomainError, type Result } from '../../core/result';
+import { evaluateAchievements } from '../../core/rules/achievements';
 import { advanceTime } from '../../core/rules/tick';
 import type { GameDeps } from '../game-context';
 
@@ -12,6 +13,28 @@ export const logEvents = (deps: GameDeps, events: readonly DomainEvent[]): void 
   for (const event of events) {
     deps.log.append(event);
   }
+};
+
+/** Desbloquea el personaje actual y añade los logros recién cumplidos. */
+export const withProgress = (save: Save, deps: GameDeps, now: EpochMs): Save => {
+  const unlocked = save.unlocked.includes(save.pet.characterId)
+    ? save.unlocked
+    : [...save.unlocked, save.pet.characterId];
+
+  const withCharacter: Save = unlocked === save.unlocked ? save : { ...save, unlocked };
+  const earned = evaluateAchievements(withCharacter).filter(
+    (id) => !withCharacter.achievements.includes(id),
+  );
+
+  if (earned.length === 0) {
+    return withCharacter;
+  }
+
+  for (const id of earned) {
+    deps.log.append(domainEvent('achievement', now, { id }));
+  }
+
+  return { ...withCharacter, achievements: [...withCharacter.achievements, ...earned] };
 };
 
 /**
@@ -43,9 +66,9 @@ export const runCommand = async (
   });
   logEvents(deps, advanced.events);
 
-  const current: Save = { ...base, pet: advanced.pet, lastTick: now };
+  const current: Save = withProgress({ ...base, pet: advanced.pet, lastTick: now }, deps, now);
   const result = command(current, now);
-  const next = result.ok ? result.value : current;
+  const next = result.ok ? withProgress(result.value, deps, now) : current;
 
   const saved = await deps.repository.save(next);
   if (!saved.ok) {
