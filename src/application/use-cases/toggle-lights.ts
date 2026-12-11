@@ -11,10 +11,16 @@ export const toggleLights = (deps: GameDeps) => (): Promise<Result<Save, DomainE
       return err(fail('INVALID_ACTION', 'La mascota ha muerto'));
     }
 
-    const lightsOff = !save.pet.lightsOff;
-    const next: Save = { ...save, pet: { ...save.pet, lightsOff } };
+    const pet = save.pet;
+    const lightsOff = !pet.lightsOff;
+    const canSleep = pet.stage !== 'egg' && pet.stage !== 'dead';
+    const activity = canSleep ? (lightsOff ? 'sleeping' : 'idle') : pet.activity;
+    const next: Save = { ...save, pet: { ...pet, lightsOff, activity } };
 
     deps.log.append(domainEvent('lights-toggled', now, { lightsOff }));
+    if (canSleep) {
+      deps.log.append(domainEvent(lightsOff ? 'slept' : 'woke', now));
+    }
 
     return ok(next);
   });

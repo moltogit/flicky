@@ -60,16 +60,36 @@ describe('avance del tiempo', () => {
     expect(result.pet.happiness).toBe(3);
   });
 
-  it('duerme en horario nocturno y despierta de día', () => {
-    const pet = makePet({ activity: 'idle' });
+  it('la luz controla el sueño y el despertar', () => {
+    const sleepy = makePet({ activity: 'idle', lightsOff: true });
 
-    const night = run(pet, 1, { start: at(22) });
+    const night = run(sleepy, 1, { start: at(22) });
     expect(night.pet.activity).toBe('sleeping');
     expect(eventTypes(night)).toContain('slept');
 
-    const day = run({ ...night.pet }, 1, { start: at(10) });
-    expect(day.pet.activity).toBe('idle');
-    expect(eventTypes(day)).toContain('woke');
+    const awake = run({ ...night.pet, lightsOff: false }, 1, { start: at(22) });
+    expect(awake.pet.activity).toBe('idle');
+    expect(eventTypes(awake)).toContain('woke');
+  });
+
+  it('la luz también permite dormir de día y estar despierta de noche', () => {
+    const nap = run(makePet({ activity: 'idle', lightsOff: true }), 1, { start: at(12) });
+    expect(nap.pet.activity).toBe('sleeping');
+
+    const awake = run(makePet({ activity: 'idle', lightsOff: false }), 1, { start: at(22) });
+    expect(awake.pet.activity).toBe('idle');
+  });
+
+  it('la luz encendida de noche acelera la pérdida de felicidad', () => {
+    const day = run(makePet({ happiness: Happiness.of(4), lightsOff: false }), 20, {
+      start: at(12),
+    });
+    const night = run(makePet({ happiness: Happiness.of(4), lightsOff: false }), 20, {
+      start: at(22),
+    });
+
+    expect(day.pet.happiness).toBe(4);
+    expect(night.pet.happiness).toBe(3);
   });
 
   it('produce caca al agotarse el temporizador', () => {

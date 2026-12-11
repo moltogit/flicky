@@ -172,11 +172,21 @@ describe('casos de uso', () => {
     if (!result.ok) expect(result.error.code).toBe('NOT_SICK');
   });
 
-  it('alterna las luces', async () => {
+  it('alterna las luces y el sueño', async () => {
     const result = await toggleLights(ctx.deps)();
 
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.value.pet.lightsOff).toBe(true);
+    if (result.ok) {
+      expect(result.value.pet.lightsOff).toBe(true);
+      expect(result.value.pet.activity).toBe('sleeping');
+    }
+
+    const awake = await toggleLights(ctx.deps)();
+    expect(awake.ok).toBe(true);
+    if (awake.ok) {
+      expect(awake.value.pet.lightsOff).toBe(false);
+      expect(awake.value.pet.activity).toBe('idle');
+    }
   });
 
   it('regaña una llamada falsa una vez por ciclo', async () => {

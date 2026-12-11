@@ -206,7 +206,7 @@ export const boot = async (): Promise<void> => {
       case 'pet':
         return { kind: 'pet' };
       case 'menu':
-        return { kind: 'menu', index: state.menuIndex };
+        return { kind: 'menu', index: state.menuIndex, lightsOff: save?.pet.lightsOff ?? false };
       case 'food':
         return { kind: 'food', index: state.foodIndex, count: container.foods.length };
       case 'status':
@@ -292,9 +292,11 @@ export const boot = async (): Promise<void> => {
     }
     switch (state.screen) {
       case 'pet':
-        return save.pet.activity === 'sleeping'
-          ? `${t('ui.sleeping')} · ${t('ui.hintPet')}`
-          : t('ui.hintPet');
+        if (save.pet.activity === 'sleeping') {
+          const label = save.pet.lightsOff ? t('ui.sleepingDark') : t('ui.sleeping');
+          return `${label} · ${t('ui.hintPet')}`;
+        }
+        return save.pet.lightsOff ? `${t('ui.lightsOff')} · ${t('ui.hintPet')}` : t('ui.hintPet');
       case 'menu':
         return `${t(`menu.${menuItemAt(state)}`)} · ${t('ui.hintMenu')}`;
       case 'food': {
@@ -438,6 +440,8 @@ export const boot = async (): Promise<void> => {
     body.dataset['readonly'] = readOnly ? 'true' : 'false';
     body.dataset['locale'] = container.translator.locale;
     body.dataset['scale'] = String(scale);
+    body.dataset['lights'] = save.pet.lightsOff ? 'off' : 'on';
+    body.dataset['activity'] = save.pet.activity;
 
     if (screen.kind === 'minigame') {
       body.dataset['game'] = screen.view.id;
@@ -512,6 +516,20 @@ export const boot = async (): Promise<void> => {
     render();
   };
 
+  const toggleLightsFlow = async (): Promise<void> => {
+    const result = await toggleLights(deps)();
+    if (result.ok) {
+      applySave(result.value);
+      message = t(result.value.pet.lightsOff ? 'ui.lightsOff' : 'ui.lightsOn');
+      container.audio.play('select');
+    } else {
+      message = errorText(result.error);
+      container.audio.play('sad');
+    }
+    state = { ...state, screen: 'pet' };
+    render();
+  };
+
   const selectMenu = async (): Promise<void> => {
     const item = menuItemAt(state);
 
@@ -550,7 +568,7 @@ export const boot = async (): Promise<void> => {
 
     switch (item) {
       case 'lights':
-        await execute(toggleLights(deps)(), 'select');
+        await toggleLightsFlow();
         break;
       case 'medicine':
         await execute(giveMedicine(deps)(), 'happy');

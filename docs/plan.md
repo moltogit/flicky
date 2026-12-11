@@ -215,24 +215,24 @@ interface Save {
 
 ### 5.2 Parámetros iniciales (todos en `config.ts`)
 
-| Parámetro             | Valor                                                           | Nota                     |
-| --------------------- | --------------------------------------------------------------- | ------------------------ |
-| Eclosión              | 5 min                                                           | animación de grietas     |
-| Etapa bebé            | 60 min                                                          | cuidado intensivo        |
-| Etapa niño            | 24 h                                                            |                          |
-| Etapa adolescente     | 48 h                                                            |                          |
-| Vida adulta           | 5–10 días                                                       | longevidad según cuidado |
-| Hambre                | −1 corazón / 40 min                                             |                          |
-| Felicidad             | −1 corazón / 25 min                                             |                          |
-| Sueño                 | 21:00–09:00                                                     | decaimiento ×0.5 dormido |
-| Caca                  | cada 3–4 h (aleatorio)                                          | máx. 3 en pantalla       |
-| Enfermedad            | 0.5 %/h base; +2 %/h por caca; +5 %/h con hambre 0; tope 25 %/h |                          |
-| Llamada de atención   | cada 10 min si hay necesidad                                    |                          |
-| _Care mistake_        | a los 15 min ignorando la llamada                               |                          |
-| Disciplina            | +25 al regañar llamada falsa                                    |                          |
-| Muerte por abandono   | 12 h acumuladas con hambre y felicidad a 0                      |                          |
-| Muerte por enfermedad | 6 h sin curar                                                   |                          |
-| Peso                  | inicial 5; comida +1, snack +2, minijuego −1                    | mínimo 1                 |
+| Parámetro             | Valor                                                           | Nota                                                   |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------------------------ |
+| Eclosión              | 5 min                                                           | animación de grietas                                   |
+| Etapa bebé            | 60 min                                                          | cuidado intensivo                                      |
+| Etapa niño            | 24 h                                                            |                                                        |
+| Etapa adolescente     | 48 h                                                            |                                                        |
+| Vida adulta           | 5–10 días                                                       | longevidad según cuidado                               |
+| Hambre                | −1 corazón / 40 min                                             |                                                        |
+| Felicidad             | −1 corazón / 25 min                                             |                                                        |
+| Sueño                 | La luz controla el sueño                                        | apagada duerme ×0.5; encendida de noche felicidad ×1.5 |
+| Caca                  | cada 3–4 h (aleatorio)                                          | máx. 3 en pantalla                                     |
+| Enfermedad            | 0.5 %/h base; +2 %/h por caca; +5 %/h con hambre 0; tope 25 %/h |                                                        |
+| Llamada de atención   | cada 10 min si hay necesidad                                    |                                                        |
+| _Care mistake_        | a los 15 min ignorando la llamada                               |                                                        |
+| Disciplina            | +25 al regañar llamada falsa                                    |                                                        |
+| Muerte por abandono   | 12 h acumuladas con hambre y felicidad a 0                      |                                                        |
+| Muerte por enfermedad | 6 h sin curar                                                   |                                                        |
+| Peso                  | inicial 5; comida +1, snack +2, minijuego −1                    | mínimo 1                                               |
 
 **Resolución del tick:** pasos fijos de **1 minuto** del reloj de juego. 48 h = 2 880 pasos (trivial). El core recibe `elapsedMs` y lo descompone; nunca lee el reloj.
 

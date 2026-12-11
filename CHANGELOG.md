@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.1 — 2026-12-11
+
+- **La luz ahora tiene efecto real**: apagarla duerme a la mascota al instante y encenderla la despierta.
+- Pantalla atenuada, luna, ventana oscura, icono del menú atenuado y mensaje «Luz apagada/encendida».
+- De noche con la luz encendida la felicidad decae un 50 % más rápido.
+- Tests de los casos de uso de exportar/importar partida.
+- README y checklist de release actualizados. Revisado el audit: 4 moderadas solo en herramientas de build; el override que las corregía rompía el precache y se descartó.
+
 ## 1.5.0 — 2026-12-11
 
 - La mascota pasea por la pantalla, respira, rebota y parpadea; dormida respira despacio y la Z flota.
