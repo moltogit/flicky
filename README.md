@@ -16,7 +16,8 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 | M1 — Dominio             | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`  |
 | M2 — LCD y carcasa       | ✅ canvas 64×48, sprites procedurales, botones y panel debug   |
 | M3 — Bucle jugable       | ✅ comida, baño, medicina, disciplina, luz y estado            |
-| M4 — Legado              | 🔄 muerte y nueva generación; faltan enciclopedia y logros     |
+| M4 — Legado              | ✅ memorial, historial, enciclopedia, 8 logros y cutscene      |
+| M5 — Minijuegos y audio  | ⏳ siguiente                                                   |
 
 ## Stack
 

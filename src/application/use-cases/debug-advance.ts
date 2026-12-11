@@ -4,7 +4,7 @@ import type { Save } from '../../core/model/save';
 import { err, ok, type DomainError, type Result } from '../../core/result';
 import { advanceTime } from '../../core/rules/tick';
 import type { GameDeps } from '../game-context';
-import { logEvents } from './run-command';
+import { logEvents, withProgress } from './run-command';
 
 /**
  * Solo para el panel de debug: avanza el reloj de juego sin esperar.
@@ -30,7 +30,7 @@ export const debugAdvance =
       now: save.lastTick,
     });
 
-    const next: Save = { ...save, pet: advanced.pet, lastTick: target };
+    const next = withProgress({ ...save, pet: advanced.pet, lastTick: target }, deps, target);
     const saved = await deps.repository.save(next);
     if (!saved.ok) {
       return err(fail('STORAGE_UNAVAILABLE', saved.error.message));

@@ -43,3 +43,35 @@ test('con debug eclosiona y se puede alimentar', async ({ page }) => {
 
   expect(hunger).not.toBeNull();
 });
+
+test('recorre las páginas de registros', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12, 0, 0) });
+  await page.goto('/?debug=1');
+  await page.locator('[data-hours="1"]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'baby', { timeout: 10_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet', { timeout: 10_000 });
+
+  await page.keyboard.press('a');
+  for (let index = 0; index < 6; index += 1) {
+    await page.keyboard.press('a');
+  }
+  await page.keyboard.press('b');
+
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'records');
+  await expect(page.locator('body')).toHaveAttribute('data-page', '0');
+
+  await page.keyboard.press('a');
+  await expect(page.locator('body')).toHaveAttribute('data-page', '1');
+
+  await page.keyboard.press('a');
+  await expect(page.locator('body')).toHaveAttribute('data-page', '2');
+
+  await page.keyboard.press('a');
+  await expect(page.locator('body')).toHaveAttribute('data-page', '3');
+
+  await page.keyboard.press('a');
+  await expect(page.locator('body')).toHaveAttribute('data-page', '0');
+
+  await page.keyboard.press('c');
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet');
+});

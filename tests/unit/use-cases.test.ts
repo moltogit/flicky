@@ -6,6 +6,7 @@ import { SeededRandom } from '../../src/adapters/random/seeded-random';
 import type { GameDeps } from '../../src/application/game-context';
 import { advanceTimeUseCase } from '../../src/application/use-cases/advance-time';
 import { cleanPoop } from '../../src/application/use-cases/clean';
+import { debugAdvance } from '../../src/application/use-cases/debug-advance';
 import { feedPet } from '../../src/application/use-cases/feed-pet';
 import { giveMedicine } from '../../src/application/use-cases/give-medicine';
 import { startNewGeneration } from '../../src/application/use-cases/new-generation';
@@ -98,6 +99,9 @@ describe('casos de uso', () => {
       expect(result.value.pet.hunger).toBe(3);
       expect(result.value.pet.weight).toBe(6);
       expect(result.value.stats.meals).toBe(1);
+      expect(result.value.unlocked).toContain('pip');
+      expect(result.value.achievements).toContain('hatched');
+      expect(result.value.achievements).toContain('first-meal');
     }
   });
 
@@ -126,6 +130,7 @@ describe('casos de uso', () => {
       expect(result.value.pet.happiness).toBe(3);
       expect(result.value.pet.weight).toBe(4);
       expect(result.value.stats.games).toBe(1);
+      expect(result.value.achievements).toContain('first-play');
     }
   });
 
@@ -209,6 +214,16 @@ describe('casos de uso', () => {
     }
   });
 
+  it('el avance de debug registra desbloqueos y logros', async () => {
+    const result = await debugAdvance(ctx.deps)(2);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.unlocked).toContain(result.value.pet.characterId);
+      expect(result.value.achievements).toContain('hatched');
+    }
+  });
+
   it('inicia una nueva generación solo si la anterior murió', async () => {
     const alive = await startNewGeneration(ctx.deps)();
     expect(alive.ok).toBe(false);
@@ -233,6 +248,7 @@ describe('casos de uso', () => {
       expect(result.value.history).toHaveLength(1);
       expect(result.value.history[0]?.cause).toBe('sickness');
       expect(result.value.unlocked).toContain('pip');
+      expect(result.value.achievements).toContain('perfect-care');
     }
   });
 });

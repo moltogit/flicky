@@ -32,6 +32,7 @@ describe('nueva partida', () => {
       expect(result.value.pet.generation).toBe(1);
       expect(result.value.packId).toBe('default');
       expect(result.value.pet.hunger).toBe(deps.balance.initialHunger);
+      expect(result.value.unlocked).toContain('egg-01');
     }
 
     expect((await deps.repository.load()).ok).toBe(true);
