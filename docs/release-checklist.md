@@ -1,39 +1,48 @@
-# Checklist de release 1.0.0
+# Checklist de release
 
-## Código y calidad
+## 1.5.1 — actual
+
+### Calidad
 
 - [x] CI verde: typecheck, lint, formato, fronteras, `validate-content`, cobertura, build y `size-limit`.
-- [x] 140 tests unitarios y 7 flujos E2E.
-- [x] E2E en Chromium, Firefox y WebKit.
-- [x] Sin `any`, sin `TODO` sin issue, ADRs al día.
+- [x] **159 tests unitarios** y **12 flujos E2E × Chromium, Firefox y WebKit**.
+- [x] Cobertura: 89,6 % sentencias · 82,3 % ramas.
+- [x] Sin `any`, `@ts-ignore` ni `TODO` sin issue.
 
-## Producto
+### Comportamiento
 
-- [x] 3 generaciones jugadas sin bugs bloqueantes (simulación + E2E).
-- [x] Evolución: los 6 adultos son alcanzables y están cubiertos por tests.
-- [x] Minijuegos con cap diario y recompensas acotadas.
-- [x] Export/import verificado con checksum y migración.
-- [x] Multi-pestaña: segunda pestaña en solo lectura.
-- [x] Reloj: no retrocede `lastTick` y avisa al usuario.
+- [x] La luz controla el sueño: apagarla duerme al instante, encenderla despierta.
+- [x] Efecto visual completo: pantalla atenuada, luna, ventana oscura, icono atenuado y mensaje.
+- [x] De noche con luz encendida la felicidad decae ×1,5.
+- [x] Export/import con casos de uso cubiertos por tests; checksum y migración.
+- [x] Movimiento, arte 16×16, dial, Connection y notificaciones opt-in.
 
-## PWA
+### PWA y producción
 
-- [x] Manifest, iconos 192/512 y service worker.
-- [x] Instalable y funcional offline (probado en local y producción).
-- [x] CSP de producción activa y sin errores de consola.
-- [x] Export/import entre navegadores (código portable).
-
-## Rendimiento
-
-- [x] JS inicial por debajo de 150 kB (39 kB brotli).
-- [x] Precached de 12 entradas.
-- [x] Render 64×48 a 60 fps; sin trabajo pesado por frame.
+- [x] Manifest, iconos, service worker y precache de 12 entradas.
+- [x] Offline, multi-pestaña y CSP verificados en producción.
+- [x] Bundle inicial por debajo de 150 kB (44,3 kB brotli).
 - [x] `prefers-reduced-motion` soportado.
 
-## Release
+### Release
 
-- [x] `package.json` en `1.0.0`.
+- [x] `package.json` en `1.5.1`.
 - [x] `CHANGELOG.md` actualizado.
-- [x] Tag `v1.0.0` y release notes en GitHub.
-- [x] Deploy de producción verificado (CSP, service worker, offline y multi-pestaña).
-- [x] Rollback documentado en `docs/runbook.md`; no se ejecutó en producción.
+- [x] Tag `v1.5.1` y release notes en GitHub.
+- [x] Deploy de producción verificado.
+- [x] Rollback documentado en `docs/runbook.md`.
+
+### Auditoría de dependencias
+
+- [x] Runtime: 0 vulnerabilidades (`npm audit --omit=dev`).
+- [x] 4 alertas moderadas solo en herramientas de build (`workbox-build → glob → minimatch`).
+- [x] Override de `minimatch` probado y descartado: rompía el precache de Workbox (0 entradas).
+- [x] Pendiente: actualizar `vite-plugin-pwa`/`workbox-build` cuando upstream publique una versión compatible.
+
+---
+
+## Histórico — 1.0.0
+
+- 140 tests unitarios y 7 flujos E2E.
+- Ciclo de vida, evolución, minijuegos, legado y PWA offline.
+- Tag `v1.0.0` y rollback documentado.

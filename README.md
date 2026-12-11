@@ -2,29 +2,31 @@
 
 Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre en tiempo real.
 
-**Versión 1.5.0** · **Demo:** https://moltogit.github.io/flicky/ · **Release:** [v1.0.0](https://github.com/moltogit/flicky/releases/tag/v1.0.0)
+**Versión 1.5.1** · **Demo:** https://moltogit.github.io/flicky/ · **Release:** [v1.5.1](https://github.com/moltogit/flicky/releases/tag/v1.5.1)
 
-> Estado: **M1 — contratos congelados**. El modelo de dominio, los puertos y los esquemas de save/pack ya existen. La simulación completa llega en el resto de M1 y M3.
+> Estado: **1.5.1 — juego completo**. PWA offline, Connection, dial, arte final, movimiento y notificaciones opt-in.
 
 ## Estado de hitos
 
-| Hito                     | Estado                                                             |
-| ------------------------ | ------------------------------------------------------------------ |
-| M0 — Fundaciones         | ✅ repo, CI, fronteras, deploy en Pages                            |
-| M1 — Contratos           | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007               |
-| M1 — Storage y contenido | ✅ adaptadores memory/localStorage, pack `default` y validador     |
-| M1 — Dominio             | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`      |
-| M2 — LCD y carcasa       | ✅ canvas 64×48, sprites procedurales, botones y panel debug       |
-| M3 — Bucle jugable       | ✅ comida, baño, medicina, disciplina, luz y estado                |
-| M4 — Legado              | ✅ memorial, historial, enciclopedia, 8 logros y cutscene          |
-| M5 — Minijuegos y audio  | ✅ dos minijuegos, cap diario, WebAudio y háptica                  |
-| M6 — Offline y PWA       | ✅ service worker, multi-pestaña, export/import y reloj            |
-| M7 — Pulido              | ✅ 1 000 vidas, i18n es/en, idioma en ajustes y motion reducido    |
-| M8 — Release             | ✅ 1.0.0, QA multi-navegador, CSP, changelog y runbook             |
-| 1.1 — Actualizaciones    | ✅ aviso de nueva versión, versión visible y notificaciones opt-in |
-| 1.2 — Connection         | ✅ pareja por código, cría con linaje y menú 3×3                   |
-| 1.3 — Dial de Paradise   | ✅ cuatro escalas, fondos y control persistido                     |
-| 1.4 — Arte final         | ⏳ siguiente (atlas de personajes)                                 |
+| Hito                        | Estado                                                             |
+| --------------------------- | ------------------------------------------------------------------ |
+| M0 — Fundaciones            | ✅ repo, CI, fronteras, deploy en Pages                            |
+| M1 — Contratos              | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007               |
+| M1 — Storage y contenido    | ✅ adaptadores memory/localStorage, pack `default` y validador     |
+| M1 — Dominio                | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`      |
+| M2 — LCD y carcasa          | ✅ canvas 64×48, arte 16×16, botones y panel debug                 |
+| M3 — Bucle jugable          | ✅ comida, baño, medicina, disciplina, luz y estado                |
+| M4 — Legado                 | ✅ memorial, historial, enciclopedia, 8 logros y cutscene          |
+| M5 — Minijuegos y audio     | ✅ dos minijuegos, cap diario, WebAudio y háptica                  |
+| M6 — Offline y PWA          | ✅ service worker, multi-pestaña, export/import y reloj            |
+| M7 — Pulido                 | ✅ 1 000 vidas, i18n es/en, idioma en ajustes y motion reducido    |
+| M8 — Release                | ✅ 1.0.0, QA multi-navegador, CSP, changelog y runbook             |
+| 1.1 — Actualizaciones       | ✅ aviso de nueva versión, versión visible y notificaciones opt-in |
+| 1.2 — Connection            | ✅ pareja por código, cría con linaje y menú 3×3                   |
+| 1.3 — Dial de Paradise      | ✅ cuatro escalas, fondos y control persistido                     |
+| 1.4 — Arte final            | ✅ atlas 16×16, expresiones y siluetas sólidas                     |
+| 1.5 — Movimiento y marco    | ✅ paseo, respiración, parpadeo y pantalla dentro del óvalo        |
+| 1.5.1 — Luz y mantenimiento | ✅ sueño por luz, tests de transferencia y docs al día             |
 
 ## Stack
 
@@ -33,7 +35,7 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 - **Hexagonal**: dominio puro, aplicación con puertos, adaptadores
 - **Vitest** (unitario/escenarios), **Playwright** (E2E), **dependency-cruiser** + ESLint (fronteras)
 - **Zod** en todas las fronteras (save, packs de contenido)
-- **PWA** en M6; **GitHub Pages** como hosting
+- **PWA** instalable y offline; **GitHub Pages** como hosting
 
 ## Arranque
 

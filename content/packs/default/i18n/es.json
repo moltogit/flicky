@@ -127,5 +127,8 @@
   "dial.cell": "Celular",
   "dial.home": "Hogar",
   "dial.street": "Calle",
-  "dial.planet": "Planeta"
+  "dial.planet": "Planeta",
+  "ui.sleepingDark": "Durmiendo · luz apagada",
+  "ui.lightsOff": "Luz apagada",
+  "ui.lightsOn": "Luz encendida"
 }

@@ -31,7 +31,7 @@ export interface MinigameView {
 
 export type LcdScreen =
   | { readonly kind: 'pet' }
-  | { readonly kind: 'menu'; readonly index: number }
+  | { readonly kind: 'menu'; readonly index: number; readonly lightsOff: boolean }
   | { readonly kind: 'food'; readonly index: number; readonly count: number }
   | { readonly kind: 'records'; readonly page: number }
   | { readonly kind: 'play'; readonly index: number }
@@ -107,6 +107,7 @@ const ICONS = {
   upload: ['...#...', '..###..', '.#####.', '...#...', '...#...', '...#...', '.......'],
   globe: ['..###..', '.#...#.', '#..#..#', '#######', '#..#..#', '.#...#.', '..###..'],
   bell: ['..###..', '.#####.', '#######', '#######', '.#####.', '...#...', '..###..'],
+  moon: ['..###', '.##..', '##...', '##...', '.###.'],
   link: ['.##.##.', '#..#..#', '#..#..#', '#..#..#', '.##.##.', '.......', '.......'],
 } as const;
 
@@ -333,7 +334,12 @@ const drawBlockCircle = (
   }
 };
 
-const drawSceneBackground = (ctx: Ctx, scale: number, palette: LcdPalette): void => {
+const drawSceneBackground = (
+  ctx: Ctx,
+  scale: number,
+  palette: LcdPalette,
+  lightsOff: boolean,
+): void => {
   switch (scale) {
     case 0:
       drawBlockCircle(ctx, 12, 12, 9, palette.mid);
@@ -373,19 +379,22 @@ const drawSceneBackground = (ctx: Ctx, scale: number, palette: LcdPalette): void
       break;
     }
     case 1:
-    default:
-      rect(ctx, 6, 8, 15, 10, palette.light);
-      rect(ctx, 6, 8, 15, 1, palette.mid);
-      rect(ctx, 6, 17, 15, 1, palette.mid);
-      rect(ctx, 6, 8, 1, 10, palette.mid);
-      rect(ctx, 20, 8, 1, 10, palette.mid);
-      rect(ctx, 13, 8, 1, 10, palette.mid);
-      rect(ctx, 6, 13, 15, 1, palette.mid);
+    default: {
+      const frame = lightsOff ? palette.ink : palette.mid;
+      const pane = lightsOff ? palette.mid : palette.light;
+      rect(ctx, 6, 8, 15, 10, pane);
+      rect(ctx, 6, 8, 15, 1, frame);
+      rect(ctx, 6, 17, 15, 1, frame);
+      rect(ctx, 6, 8, 1, 10, frame);
+      rect(ctx, 20, 8, 1, 10, frame);
+      rect(ctx, 13, 8, 1, 10, frame);
+      rect(ctx, 6, 13, 15, 1, frame);
       rect(ctx, 50, 36, 8, 4, palette.mid);
       rect(ctx, 52, 30, 2, 6, palette.mid);
       rect(ctx, 49, 28, 5, 3, palette.mid);
       rect(ctx, 54, 26, 4, 3, palette.mid);
       break;
+    }
   }
 };
 
@@ -399,8 +408,20 @@ const renderPet = (
   const pet = save.pet;
   const vm = toViewModel(pet);
 
-  drawSceneBackground(ctx, scale, palette);
+  drawSceneBackground(ctx, scale, palette, pet.lightsOff);
+
+  if (pet.lightsOff) {
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, palette.ink);
+    ctx.restore();
+  }
+
   drawStatusBar(ctx, save, palette);
+
+  if (pet.lightsOff) {
+    drawMap(ctx, ICONS.moon, 58, 1, palette.ink);
+  }
 
   if (scale !== 3) {
     rect(ctx, 0, 41, LCD_WIDTH, 1, palette.mid);
@@ -448,7 +469,7 @@ const renderPet = (
 
 const renderMenu = (
   ctx: Ctx,
-  screen: { kind: 'menu'; index: number },
+  screen: { kind: 'menu'; index: number; lightsOff: boolean },
   frame: number,
   palette: LcdPalette,
 ): void => {
@@ -457,8 +478,9 @@ const renderMenu = (
     const row = Math.floor(index / 3);
     const cellX = column * 21 + 1;
     const cellY = row * 16;
+    const color = index === 1 && screen.lightsOff ? palette.mid : palette.ink;
 
-    drawMap(ctx, MENU_ICONS[index] ?? ICONS.bowl, cellX + 3, cellY + 1, palette.ink, 2);
+    drawMap(ctx, MENU_ICONS[index] ?? ICONS.bowl, cellX + 3, cellY + 1, color, 2);
     if (index === screen.index) {
       drawSelection(ctx, cellX, cellY, 20, 16, palette, frame);
     }

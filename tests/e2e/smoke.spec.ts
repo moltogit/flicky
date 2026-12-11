@@ -210,7 +210,7 @@ test('carga con CSP y sin errores de consola', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('canvas#lcd')).toBeVisible();
-  await expect(page.locator('#version')).toHaveText('v1.5.0');
+  await expect(page.locator('#version')).toHaveText('v1.5.1');
 
   const policy = await page
     .locator('meta[http-equiv="Content-Security-Policy"]')
@@ -232,10 +232,39 @@ test('la mascota se mueve en pantalla', async ({ page }) => {
   const first = await page
     .locator('#lcd')
     .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
-  await page.waitForTimeout(900);
-  const second = await page
-    .locator('#lcd')
-    .evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
 
-  expect(second).not.toBe(first);
+  await expect
+    .poll(
+      async () =>
+        page.locator('#lcd').evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL()),
+      { timeout: 5_000 },
+    )
+    .not.toBe(first);
+});
+
+test('la luz apaga la pantalla y duerme a la mascota', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12, 0, 0) });
+  await page.goto('/?debug=1');
+  await page.locator('[data-hours="1"]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'baby', { timeout: 10_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet', { timeout: 10_000 });
+
+  await expect(page.locator('body')).toHaveAttribute('data-lights', 'on');
+  await expect(page.locator('body')).toHaveAttribute('data-activity', 'idle');
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('b');
+
+  await expect(page.locator('body')).toHaveAttribute('data-lights', 'off');
+  await expect(page.locator('body')).toHaveAttribute('data-activity', 'sleeping');
+  await expect(page.locator('#hint')).toContainText(/Lights off|Luz apagada/);
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('b');
+
+  await expect(page.locator('body')).toHaveAttribute('data-lights', 'on');
+  await expect(page.locator('body')).toHaveAttribute('data-activity', 'idle');
+  await expect(page.locator('#hint')).toContainText(/Lights on|Luz encendida/);
 });

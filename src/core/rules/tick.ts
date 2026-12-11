@@ -73,12 +73,12 @@ const evolveIfDue = (pet: Pet, at: EpochMs, options: AdvanceOptions): AdvanceRes
   };
 };
 
-const applySleep = (pet: Pet, at: EpochMs, balance: Balance): AdvanceResult | null => {
+const applySleep = (pet: Pet, at: EpochMs): AdvanceResult | null => {
   if (pet.stage === 'egg' || pet.stage === 'dead') {
     return null;
   }
 
-  const shouldSleep = isSleepingHour(at, balance);
+  const shouldSleep = pet.lightsOff;
 
   if (shouldSleep && pet.activity !== 'sleeping') {
     return {
@@ -94,10 +94,11 @@ const applySleep = (pet: Pet, at: EpochMs, balance: Balance): AdvanceResult | nu
   return null;
 };
 
-const applyDecay = (pet: Pet, balance: Balance): Pet => {
+const applyDecay = (pet: Pet, at: EpochMs, balance: Balance): Pet => {
   const sleeping = pet.activity === 'sleeping';
+  const night = isSleepingHour(at, balance);
   const hungerRate = sleeping ? balance.sleepDecayMultiplier : 1;
-  const happinessRate = sleeping ? (pet.lightsOff ? balance.sleepDecayMultiplier : 1) : 1;
+  const happinessRate = sleeping ? balance.sleepDecayMultiplier : night && !pet.lightsOff ? 1.5 : 1;
 
   let hungerCarry = pet.timers.hungerCarryMinutes + hungerRate;
   let happinessCarry = pet.timers.happinessCarryMinutes + happinessRate;
@@ -296,13 +297,13 @@ const tickMinute = (
     return { pet: next, events };
   }
 
-  const sleep = applySleep(next, at, options.balance);
+  const sleep = applySleep(next, at);
   if (sleep !== null) {
     next = sleep.pet;
     events.push(...sleep.events);
   }
 
-  next = applyDecay(next, options.balance);
+  next = applyDecay(next, at, options.balance);
 
   const poop = applyPoop(next, at, options);
   next = poop.pet;
