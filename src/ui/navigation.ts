@@ -11,7 +11,8 @@ export const MENU_ITEMS = [
 
 export type MenuItem = (typeof MENU_ITEMS)[number];
 
-export type ScreenKind = 'pet' | 'menu' | 'food' | 'status' | 'dead' | 'play' | 'minigame';
+export type ScreenKind =
+  'pet' | 'menu' | 'food' | 'status' | 'dead' | 'play' | 'minigame' | 'settings';
 
 export interface UiState {
   readonly screen: ScreenKind;
@@ -19,6 +20,7 @@ export interface UiState {
   readonly foodIndex: number;
   readonly recordsPage: number;
   readonly gameIndex: number;
+  readonly settingsIndex: number;
 }
 
 export const initialState: UiState = {
@@ -27,7 +29,10 @@ export const initialState: UiState = {
   foodIndex: 0,
   recordsPage: 0,
   gameIndex: 0,
+  settingsIndex: 0,
 };
+
+export const SETTINGS_ITEMS = 3;
 
 export const RECORD_PAGES = 4;
 
@@ -49,6 +54,8 @@ export const pressA = (state: UiState, foodCount: number): UiState => {
       return { ...state, recordsPage: (state.recordsPage + 1) % RECORD_PAGES };
     case 'play':
       return { ...state, gameIndex: wrap(state.gameIndex, 1, 2) };
+    case 'settings':
+      return { ...state, settingsIndex: wrap(state.settingsIndex, 1, SETTINGS_ITEMS) };
     case 'minigame':
       return state;
     case 'dead':
@@ -66,6 +73,8 @@ export const pressC = (state: UiState): UiState => {
     case 'status':
       return { ...state, screen: 'pet' };
     case 'play':
+      return { ...state, screen: 'menu' };
+    case 'settings':
       return { ...state, screen: 'menu' };
     case 'minigame':
       return state;

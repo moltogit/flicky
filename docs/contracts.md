@@ -25,6 +25,7 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `rules/scoring.ts`         | Puntuación de cuidado 0–100                                                                                                                 |
 | `rules/achievements.ts`    | `AchievementId`, `ACHIEVEMENT_IDS`, `evaluateAchievements()`                                                                                |
 | `rules/poop.ts`            | `randomPoopDelay()`                                                                                                                         |
+| `rules/clock.ts`           | `isClockBehind()` con tolerancia de 60 s                                                                                                    |
 
 ### Invariantes
 
@@ -64,6 +65,8 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `advanceTimeUseCase()` | Aplica el tiempo transcurrido y persiste                                  |
 | `startNewGeneration()` | Memorial, historial y huevo de generación +1                              |
 | `finishMinigame()`     | Valida cap diario, aplica recompensas y persiste el progreso              |
+| `exportSaveUseCase()`  | Serializa la partida activa como código portable                          |
+| `importSaveUseCase()`  | Valida, migra y guarda una partida importada                              |
 
 `runCommand()` centraliza el ciclo cargar → catch-up → comando → guardar → log. Si el comando falla, el tiempo transcurrido se persiste igualmente.
 
@@ -77,6 +80,12 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 ## Progreso persistido
 
 `Save` guarda `unlocked` (personajes vistos), `achievements` (ids) y `history` (`LifeRecord[]`). `runCommand` aplica `withProgress()` tras cada comando: desbloquea el personaje actual, evalúa logros y registra los nuevos eventos `achievement`.
+
+## Transferencia y bloqueo
+
+- `src/adapters/persistence/transfer.ts`: `FLICKY1.<crc32>.<base64url(JSON)>`; import con checksum, migración y Zod.
+- `SingleWriterLock` (Web Locks) garantiza un escritor; la segunda pestaña es de solo lectura.
+- La PWA usa Workbox y un manifest generado; los iconos se regeneran con `npm run icons`.
 
 ## Reglas de cambio
 

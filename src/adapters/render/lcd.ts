@@ -33,6 +33,7 @@ export type LcdScreen =
   | { readonly kind: 'food'; readonly index: number; readonly count: number }
   | { readonly kind: 'records'; readonly page: number }
   | { readonly kind: 'play'; readonly index: number }
+  | { readonly kind: 'settings'; readonly index: number }
   | { readonly kind: 'minigame'; readonly view: MinigameView }
   | { readonly kind: 'evolving'; readonly characterId: string }
   | { readonly kind: 'dead' };
@@ -91,6 +92,9 @@ const ICONS = {
   trophy: ['#######', '#.....#', '.#####.', '..###..', '..###..', '.#####.', '.......'],
   arrowLeft: ['...#...', '..##...', '.#####.', '#######', '.#####.', '..##...', '...#...'],
   arrowRight: ['...#...', '...##..', '.#####.', '#######', '.#####.', '...##..', '...#...'],
+  speaker: ['...#...', '..##...', '.####..', '.#####.', '.####..', '..##...', '...#...'],
+  download: ['...#...', '...#...', '...#...', '.#####.', '..###..', '...#...', '.......'],
+  upload: ['...#...', '..###..', '.#####.', '...#...', '...#...', '...#...', '.......'],
 } as const;
 
 const MENU_ICONS = [
@@ -716,6 +720,20 @@ const renderMinigame = (ctx: Ctx, view: MinigameView, palette: LcdPalette): void
   }
 };
 
+const renderSettings = (ctx: Ctx, index: number, palette: LcdPalette, frame: number): void => {
+  const icons = [ICONS.speaker, ICONS.download, ICONS.upload] as const;
+
+  for (let item = 0; item < icons.length; item += 1) {
+    const x = 8 + item * 19;
+    drawMap(ctx, icons[item] ?? ICONS.speaker, x, 14, palette.ink, 2);
+    if (item === index) {
+      drawSelection(ctx, x - 3, 10, 20, 22, palette, frame);
+    }
+  }
+
+  rect(ctx, 16, 38, 32, 1, palette.mid);
+};
+
 export const renderLcd = (ctx: Ctx, state: LcdState): void => {
   ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
   rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, state.palette.background);
@@ -736,6 +754,9 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
       break;
     case 'play':
       renderPlaySelect(ctx, state.screen.index, state.palette, state.frame);
+      break;
+    case 'settings':
+      renderSettings(ctx, state.screen.index, state.palette, state.frame);
       break;
     case 'minigame':
       renderMinigame(ctx, state.screen.view, state.palette);

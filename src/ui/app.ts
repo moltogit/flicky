@@ -5,6 +5,7 @@ import {
   type LcdScreen,
   type MinigameView,
 } from '../adapters/render/lcd';
+import { exportSaveCode, importSaveCode } from '../adapters/persistence/transfer';
 import { advanceTimeUseCase } from '../application/use-cases/advance-time';
 import { cleanPoop } from '../application/use-cases/clean';
 import { debugAdvance } from '../application/use-cases/debug-advance';
@@ -15,11 +16,13 @@ import { playWithPet } from '../application/use-cases/play';
 import { finishMinigame } from '../application/use-cases/play-minigame';
 import { scoldPet } from '../application/use-cases/scold';
 import { toggleLights } from '../application/use-cases/toggle-lights';
+import { exportSaveUseCase, importSaveUseCase } from '../application/use-cases/transfer-save';
 import { createContainer } from '../composition/container';
 import type { MinigameId } from '../core/model/minigame';
 import type { Save } from '../core/model/save';
 import type { SoundId } from '../application/ports/audio';
 import { ACHIEVEMENT_IDS } from '../core/rules/achievements';
+import { isClockBehind } from '../core/rules/clock';
 import { careScorePercent } from '../core/rules/scoring';
 import type { DomainError, Result } from '../core/result';
 import { initialState, menuItemAt, pressA, pressC, type UiState } from './navigation';
@@ -84,6 +87,8 @@ export const boot = async (): Promise<void> => {
   let evolvingUntil = 0;
   let evolvingCharacter = '';
   let minigame: MinigameRuntime | null = null;
+  let readOnly = false;
+  let releaseLock: (() => void) | null = null;
   const characters = container.pack.characters.map((character) => character.id);
 
   const days = (): number => (save === null ? 0 : Math.floor(save.pet.ageMinutes / (24 * 60)));
@@ -103,6 +108,8 @@ export const boot = async (): Promise<void> => {
         return { kind: 'records', page: state.recordsPage };
       case 'play':
         return { kind: 'play', index: state.gameIndex };
+      case 'settings':
+        return { kind: 'settings', index: state.settingsIndex };
       case 'minigame':
         return minigame === null
           ? { kind: 'play', index: state.gameIndex }
@@ -151,6 +158,9 @@ export const boot = async (): Promise<void> => {
     if (save === null) {
       return message;
     }
+    if (readOnly) {
+      return t('ui.readOnly');
+    }
     if (isEvolving()) {
       return t('ui.evolving', { character: t(`char.${evolvingCharacter}`) });
     }
@@ -184,6 +194,11 @@ export const boot = async (): Promise<void> => {
       case 'play': {
         const config = currentGameConfig();
         return `${config === undefined ? '' : t(config.nameKey)} · ${t('ui.hintPlay')}`;
+      }
+      case 'settings': {
+        const keys = ['settings.sound', 'settings.export', 'settings.import'] as const;
+        const key = keys[state.settingsIndex] ?? 'settings.sound';
+        return `${t(key)} · ${t('ui.hintSettings')}`;
       }
       case 'minigame': {
         if (minigame === null) {
@@ -276,6 +291,7 @@ export const boot = async (): Promise<void> => {
     body.dataset['stage'] = save.pet.stage;
     body.dataset['character'] = save.pet.characterId;
     body.dataset['page'] = String(state.recordsPage);
+    body.dataset['readonly'] = readOnly ? 'true' : 'false';
 
     if (screen.kind === 'minigame') {
       body.dataset['game'] = screen.view.id;
@@ -364,10 +380,8 @@ export const boot = async (): Promise<void> => {
       return;
     }
     if (item === 'settings') {
-      muted = !muted;
-      container.audio.setMuted(muted);
-      message = t(muted ? 'ui.soundOff' : 'ui.soundOn');
-      state = { ...state, screen: 'pet' };
+      state = { ...state, screen: 'settings' };
+      container.audio.play('select');
       render();
       return;
     }
@@ -541,8 +555,56 @@ export const boot = async (): Promise<void> => {
     render();
   };
 
+  const selectSettings = async (): Promise<void> => {
+    if (state.settingsIndex === 0) {
+      muted = !muted;
+      container.audio.setMuted(muted);
+      message = t(muted ? 'ui.soundOff' : 'ui.soundOn');
+      render();
+      return;
+    }
+
+    if (state.settingsIndex === 1) {
+      const result = await exportSaveUseCase(deps, exportSaveCode)();
+      if (!result.ok) {
+        message = errorText(result.error);
+        render();
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(result.value);
+        message = t('settings.exported');
+      } catch {
+        window.prompt(t('settings.exportPrompt'), result.value);
+        message = '';
+      }
+      render();
+      return;
+    }
+
+    const code = window.prompt(t('settings.importPrompt'));
+    if (code === null || code.trim().length === 0) {
+      return;
+    }
+
+    const result = await importSaveUseCase(deps, importSaveCode)(code);
+    if (result.ok) {
+      window.location.reload();
+      return;
+    }
+
+    message =
+      result.error.code === 'INVALID_SAVE' ? t('settings.importError') : errorText(result.error);
+    render();
+  };
+
   const handleKey = async (key: Key): Promise<void> => {
     message = '';
+
+    if (readOnly) {
+      return;
+    }
 
     if (save !== null && save.pet.stage === 'dead') {
       if (key === 'B') {
@@ -627,6 +689,9 @@ export const boot = async (): Promise<void> => {
       case 'play':
         startMinigame();
         break;
+      case 'settings':
+        await selectSettings();
+        break;
       case 'pet':
       case 'dead':
         break;
@@ -634,9 +699,16 @@ export const boot = async (): Promise<void> => {
   };
 
   const refresh = async (): Promise<void> => {
-    if (save === null || save.pet.stage === 'dead' || document.hidden) {
+    if (readOnly || save === null || save.pet.stage === 'dead' || document.hidden) {
       return;
     }
+
+    if (isClockBehind(deps.clock.now(), save.lastTick)) {
+      message = t('ui.clockWarning');
+      render();
+      return;
+    }
+
     const result = await advanceTimeUseCase(deps)();
     if (result.ok) {
       applySave(result.value);
@@ -665,6 +737,16 @@ export const boot = async (): Promise<void> => {
     });
   }
 
+  const lock = await container.lock.acquire();
+  if (!lock.ok) {
+    if (lock.error.code === 'HELD') {
+      readOnly = true;
+      message = t('ui.readOnly');
+    }
+  } else {
+    releaseLock = lock.value;
+  }
+
   const loaded = await deps.repository.load();
   if (!loaded.ok) {
     message = errorText({ code: 'STORAGE_UNAVAILABLE', message: loaded.error.message });
@@ -675,6 +757,9 @@ export const boot = async (): Promise<void> => {
     } else {
       message = errorText(created.error);
     }
+  } else if (isClockBehind(deps.clock.now(), loaded.value.lastTick)) {
+    save = loaded.value;
+    message = t('ui.clockWarning');
   } else {
     const advanced = await advanceTimeUseCase(deps)();
     save = advanced.ok ? advanced.value : loaded.value;
@@ -707,6 +792,7 @@ export const boot = async (): Promise<void> => {
   });
   window.addEventListener('pagehide', () => {
     void refresh();
+    releaseLock?.();
   });
 
   const loop = (): void => {

@@ -85,5 +85,16 @@
   "ui.hintPlay": "A: choose · B: play · C: back",
   "ui.hintMinigame": "A: left · C: right",
   "ui.hintCatch": "B: catch",
-  "error.MINIGAME_CAP": "You played enough today"
+  "error.MINIGAME_CAP": "You played enough today",
+  "settings.sound": "Sound",
+  "settings.export": "Export",
+  "settings.import": "Import",
+  "settings.exported": "Code copied to clipboard",
+  "settings.exportPrompt": "Copy your save code",
+  "settings.importPrompt": "Paste your save code",
+  "settings.imported": "Save imported",
+  "settings.importError": "Invalid save code",
+  "ui.hintSettings": "A: choose · B: activate · C: back",
+  "ui.readOnly": "Flicky is open in another tab. This tab is read-only.",
+  "ui.clockWarning": "The device clock seems to have moved backwards."
 }

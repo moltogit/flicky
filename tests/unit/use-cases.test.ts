@@ -217,6 +217,18 @@ describe('casos de uso', () => {
     }
   });
 
+  it('no retrocede lastTick si el reloj del dispositivo va hacia atrás', async () => {
+    const future = epochMs(NOW + 3 * 60 * 60_000);
+    const save = await setup({ lastTick: future, now: NOW });
+
+    const result = await advanceTimeUseCase(save.deps)();
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.lastTick).toBe(future);
+    }
+  });
+
   it('el avance de debug registra desbloqueos y logros', async () => {
     const result = await debugAdvance(ctx.deps)(2);
 
