@@ -120,3 +120,33 @@ test('juega un minijuego completo y cobra la recompensa', async ({ page }) => {
   expect(progress?.games).toBe(1);
   expect(progress?.guess).toBe(1);
 });
+
+test('la segunda pestaña entra en modo solo lectura', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-readonly', 'false', {
+    timeout: 10_000,
+  });
+
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.locator('body')).toHaveAttribute('data-readonly', 'true', {
+    timeout: 10_000,
+  });
+
+  await second.close();
+});
+
+test('funciona offline tras registrar el service worker', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(page.locator('canvas#lcd')).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('canvas#lcd')).toBeVisible();
+
+  await context.setOffline(false);
+});

@@ -66,8 +66,13 @@ export const runCommand = async (
   });
   logEvents(deps, advanced.events);
 
-  const current: Save = withProgress({ ...base, pet: advanced.pet, lastTick: now }, deps, now);
-  const result = command(current, now);
+  const safeNow = now < base.lastTick ? base.lastTick : now;
+  const current: Save = withProgress(
+    { ...base, pet: advanced.pet, lastTick: safeNow },
+    deps,
+    safeNow,
+  );
+  const result = command(current, safeNow);
   const next = result.ok ? withProgress(result.value, deps, now) : current;
 
   const saved = await deps.repository.save(next);

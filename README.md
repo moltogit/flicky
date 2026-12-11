@@ -18,7 +18,8 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 | M3 — Bucle jugable       | ✅ comida, baño, medicina, disciplina, luz y estado            |
 | M4 — Legado              | ✅ memorial, historial, enciclopedia, 8 logros y cutscene      |
 | M5 — Minijuegos y audio  | ✅ dos minijuegos, cap diario, WebAudio y háptica              |
-| M6 — Offline y PWA       | ⏳ siguiente                                                   |
+| M6 — Offline y PWA       | ✅ service worker, multi-pestaña, export/import y reloj        |
+| M7 — Pulido              | ⏳ siguiente                                                   |
 
 ## Stack
 
@@ -52,6 +53,7 @@ npm run verify     # puerta de calidad completa
 | `npm run test:e2e`         | Playwright (requiere `npm run build`) |
 | `npm run deps:check`       | dependency-cruiser                    |
 | `npm run validate-content` | Valida el pack y sus referencias      |
+| `npm run icons`            | Regenera los iconos PNG de la PWA     |
 | `npm run sim`              | Simula vidas por terminal             |
 | `npm run size`             | Presupuesto de bundle                 |
 | `npm run verify`           | Todo lo anterior en orden             |

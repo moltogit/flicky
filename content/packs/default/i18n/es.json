@@ -85,5 +85,16 @@
   "ui.hintPlay": "A: elegir · B: jugar · C: atrás",
   "ui.hintMinigame": "A: izquierda · C: derecha",
   "ui.hintCatch": "B: atrapar",
-  "error.MINIGAME_CAP": "Ya jugaste bastante hoy"
+  "error.MINIGAME_CAP": "Ya jugaste bastante hoy",
+  "settings.sound": "Sonido",
+  "settings.export": "Exportar",
+  "settings.import": "Importar",
+  "settings.exported": "Código copiado al portapapeles",
+  "settings.exportPrompt": "Copia tu código de partida",
+  "settings.importPrompt": "Pega el código de partida",
+  "settings.imported": "Partida importada",
+  "settings.importError": "Código de partida inválido",
+  "ui.hintSettings": "A: elegir · B: activar · C: atrás",
+  "ui.readOnly": "Flicky está abierto en otra pestaña. Esta pestaña es de solo lectura.",
+  "ui.clockWarning": "El reloj del dispositivo parece haber retrocedido."
 }
