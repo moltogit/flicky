@@ -7,12 +7,13 @@ export const MENU_ITEMS = [
   'scold',
   'status',
   'settings',
+  'connection',
 ] as const;
 
 export type MenuItem = (typeof MENU_ITEMS)[number];
 
 export type ScreenKind =
-  'pet' | 'menu' | 'food' | 'status' | 'dead' | 'play' | 'minigame' | 'settings';
+  'pet' | 'menu' | 'food' | 'status' | 'dead' | 'play' | 'minigame' | 'settings' | 'connection';
 
 export interface UiState {
   readonly screen: ScreenKind;
@@ -56,6 +57,8 @@ export const pressA = (state: UiState, foodCount: number): UiState => {
       return { ...state, gameIndex: wrap(state.gameIndex, 1, 2) };
     case 'settings':
       return { ...state, settingsIndex: wrap(state.settingsIndex, 1, SETTINGS_ITEMS) };
+    case 'connection':
+      return state;
     case 'minigame':
       return state;
     case 'dead':
@@ -75,6 +78,8 @@ export const pressC = (state: UiState): UiState => {
     case 'play':
       return { ...state, screen: 'menu' };
     case 'settings':
+      return { ...state, screen: 'menu' };
+    case 'connection':
       return { ...state, screen: 'menu' };
     case 'minigame':
       return state;

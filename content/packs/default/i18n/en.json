@@ -113,5 +113,15 @@
   "ui.notificationTitle": "Flicky needs you",
   "ui.notificationBody": "Check its hunger, happiness or health.",
   "ui.updateAvailable": "A new version is available",
-  "ui.updateNow": "Update"
+  "ui.updateNow": "Update",
+  "menu.connection": "Connection",
+  "ui.hintConnection": "B: paste code · C: back",
+  "ui.connectionEmpty": "No partner yet",
+  "ui.connectionPartner": "Partner: {character}",
+  "ui.connectionPrompt": "Paste an adult pet code",
+  "ui.connectionSuccess": "Partner set: {character}",
+  "ui.connectionNotAdult": "Your pet must be an adult",
+  "ui.breed": "Child of {a} and {b}",
+  "error.PET_NOT_ADULT": "Your pet must be an adult",
+  "error.PARTNER_NOT_ADULT": "The code does not contain a healthy adult pet"
 }

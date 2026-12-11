@@ -78,8 +78,15 @@ export const MinigameProgressDtoSchema = z.object({
   }),
 });
 
+export const PartnerSnapshotDtoSchema = z.object({
+  characterId: z.string().min(1),
+  generation: z.number().int().positive(),
+  careScore: z.number().min(0).max(100),
+  metAt: z.number().int().nonnegative(),
+});
+
 export const SaveDtoSchema = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
   pet: PetDtoSchema,
   lastTick: z.number().int().nonnegative(),
   createdAt: z.number().int().nonnegative(),
@@ -91,6 +98,8 @@ export const SaveDtoSchema = z.object({
   achievements: z.array(z.string().min(1)),
   history: z.array(LifeRecordDtoSchema),
   minigames: MinigameProgressDtoSchema,
+  partner: PartnerSnapshotDtoSchema.nullable(),
+  lineage: z.array(z.string().min(1)),
 });
 
 export type PetDto = z.infer<typeof PetDtoSchema>;

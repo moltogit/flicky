@@ -74,10 +74,10 @@ La web oficial de Tamagotchi (Bandai) documenta historia, personajes y líneas d
 
 | Feature                                        | Versión        |
 | ---------------------------------------------- | -------------- |
-| Conexión entre dos mascotas (matrimonio, cría) | 1.1            |
-| Dial de escalas (celular → cósmico)            | 1.2            |
+| Conexión entre dos mascotas (matrimonio, cría) | 1.2            |
+| Dial de escalas (celular → cósmico)            | 1.3            |
 | Ranking online / eventos asíncronos            | 2.0            |
-| Notificaciones push reales                     | 1.1 (opcional) |
+| Notificaciones push reales                     | 1.4 (opcional) |
 | Cuentas y sincronización en nube               | 2.0            |
 
 ---
@@ -879,9 +879,9 @@ Entregable: rama + resumen + comandos ejecutados
 
 | Versión | Contenido                                            | Notas de arquitectura                                                |
 | ------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
-| 1.1     | Conexión: dos mascotas se visitan, matrimonio y cría | Nuevo puerto `PeerPort`; adaptadores por código/enlace; sin servidor |
-| 1.1     | Notificaciones de atención (opt-in)                  | `Notifier` ya existe; solo añadir permiso                            |
-| 1.2     | Dial de escalas (celular → cósmico)                  | Nuevo `ZoomPort`; el dominio no cambia                               |
+| 1.2     | Conexión: dos mascotas se visitan, matrimonio y cría | Nuevo puerto `PeerPort`; adaptadores por código/enlace; sin servidor |
+| 1.1     | Notificaciones de atención locales (opt-in)          | `Notifier` ya existe; solo añadir permiso                            |
+| 1.3     | Dial de escalas (celular → cósmico)                  | Nuevo `ZoomPort`; el dominio no cambia                               |
 | 2.0     | Ranking y eventos asíncronos                         | Requiere BFF mínimo, cuentas y política de privacidad                |
 
 ---

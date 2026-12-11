@@ -57,6 +57,11 @@ export const migrateSave = (raw: unknown): unknown => {
     };
   }
 
+  const v3 = asRecord(current);
+  if (v3 !== null && v3['version'] === 3) {
+    current = { ...v3, version: 4, partner: null, lineage: [] };
+  }
+
   const migrated = asRecord(current);
   if (migrated !== null && migrated['version'] === SAVE_VERSION) {
     return migrated;

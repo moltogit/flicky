@@ -172,6 +172,20 @@ test('cambia el idioma desde ajustes', async ({ page }) => {
   await expect(page.locator('#hint')).toContainText('A: menú');
 });
 
+test('abre Connection y explica que hace falta ser adulto', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12, 0, 0) });
+  await page.goto('/');
+
+  await page.keyboard.press('a');
+  for (let index = 0; index < 8; index += 1) {
+    await page.keyboard.press('a');
+  }
+  await page.keyboard.press('b');
+
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'connection');
+  await expect(page.locator('#hint')).toContainText(/adulta|adult/i);
+});
+
 test('carga con CSP y sin errores de consola', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -181,7 +195,7 @@ test('carga con CSP y sin errores de consola', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('canvas#lcd')).toBeVisible();
-  await expect(page.locator('#version')).toHaveText('v1.1.0');
+  await expect(page.locator('#version')).toHaveText('v1.2.0');
 
   const policy = await page
     .locator('meta[http-equiv="Content-Security-Policy"]')

@@ -9,6 +9,7 @@ import { exportSaveCode, importSaveCode } from '../adapters/persistence/transfer
 import { registerSW } from 'virtual:pwa-register';
 import { advanceTimeUseCase } from '../application/use-cases/advance-time';
 import { cleanPoop } from '../application/use-cases/clean';
+import { connectPartner } from '../application/use-cases/connect-partner';
 import { debugAdvance } from '../application/use-cases/debug-advance';
 import { feedPet } from '../application/use-cases/feed-pet';
 import { giveMedicine } from '../application/use-cases/give-medicine';
@@ -166,6 +167,13 @@ export const boot = async (): Promise<void> => {
         return { kind: 'play', index: state.gameIndex };
       case 'settings':
         return { kind: 'settings', index: state.settingsIndex };
+      case 'connection':
+        return {
+          kind: 'connection',
+          ownCharacter: save?.pet.characterId ?? 'egg-01',
+          partnerCharacter: save?.partner?.characterId ?? null,
+          ready: save?.pet.stage === 'adult',
+        };
       case 'minigame':
         return minigame === null
           ? { kind: 'play', index: state.gameIndex }
@@ -261,6 +269,17 @@ export const boot = async (): Promise<void> => {
         ] as const;
         const key = keys[state.settingsIndex] ?? 'settings.sound';
         return `${t(key)} · ${t('ui.hintSettings')}`;
+      }
+      case 'connection': {
+        if (save.pet.stage !== 'adult') {
+          return `${t('ui.connectionNotAdult')} · ${t('ui.hintConnection')}`;
+        }
+        const partner = save.partner;
+        return partner === null
+          ? `${t('ui.connectionEmpty')} · ${t('ui.hintConnection')}`
+          : `${t('ui.connectionPartner', {
+              character: t(`char.${partner.characterId}`),
+            })} · ${t('ui.hintConnection')}`;
       }
       case 'minigame': {
         if (minigame === null) {
@@ -468,6 +487,12 @@ export const boot = async (): Promise<void> => {
     }
     if (item === 'settings') {
       state = { ...state, screen: 'settings' };
+      container.audio.play('select');
+      render();
+      return;
+    }
+    if (item === 'connection') {
+      state = { ...state, screen: 'connection' };
       container.audio.play('select');
       render();
       return;
@@ -713,6 +738,37 @@ export const boot = async (): Promise<void> => {
     render();
   };
 
+  const connectPartnerFlow = async (): Promise<void> => {
+    if (save === null) {
+      return;
+    }
+    if (save.pet.stage !== 'adult') {
+      message = t('ui.connectionNotAdult');
+      render();
+      return;
+    }
+
+    const code = window.prompt(t('ui.connectionPrompt'));
+    if (code === null || code.trim().length === 0) {
+      return;
+    }
+
+    const result = await connectPartner(deps, importSaveCode)(code);
+    if (result.ok) {
+      applySave(result.value);
+      const partner = result.value.partner;
+      message =
+        partner === null
+          ? ''
+          : t('ui.connectionSuccess', { character: t(`char.${partner.characterId}`) });
+      container.audio.play('happy');
+    } else {
+      message = errorText(result.error);
+      container.audio.play('sad');
+    }
+    render();
+  };
+
   const handleKey = async (key: Key): Promise<void> => {
     message = '';
 
@@ -727,6 +783,11 @@ export const boot = async (): Promise<void> => {
           applySave(result.value);
           state = initialState;
           deps.log.clear();
+          const [first, second] = result.value.lineage;
+          message =
+            first !== undefined && second !== undefined
+              ? t('ui.breed', { a: t(`char.${first}`), b: t(`char.${second}`) })
+              : '';
         } else {
           message = errorText(result.error);
         }
@@ -805,6 +866,9 @@ export const boot = async (): Promise<void> => {
         break;
       case 'settings':
         await selectSettings();
+        break;
+      case 'connection':
+        await connectPartnerFlow();
         break;
       case 'pet':
       case 'dead':

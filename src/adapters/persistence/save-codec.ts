@@ -2,6 +2,7 @@ import { fail } from '../../core/errors';
 import { characterId, petId } from '../../core/model/ids';
 import { epochMs } from '../../core/model/epoch';
 import type { LifeRecord, Pet } from '../../core/model/pet';
+import type { PartnerSnapshot } from '../../core/model/partner';
 import { SAVE_VERSION, type Save } from '../../core/model/save';
 import { AgeMinutes, Discipline, Happiness, Hunger, Weight } from '../../core/model/values';
 import { err, ok, type DomainError, type Result } from '../../core/result';
@@ -39,6 +40,18 @@ const toLifeRecord = (dto: LifeRecordDto): LifeRecord => ({
   endedAt: epochMs(dto.endedAt),
 });
 
+const toPartner = (dto: {
+  characterId: string;
+  generation: number;
+  careScore: number;
+  metAt: number;
+}): PartnerSnapshot => ({
+  characterId: characterId(dto.characterId),
+  generation: dto.generation,
+  careScore: dto.careScore,
+  metAt: epochMs(dto.metAt),
+});
+
 /** Valida el formato de disco y lo convierte al modelo de dominio. */
 export const decodeSave = (input: unknown): Result<Save, DomainError> => {
   const parsed = SaveDtoSchema.safeParse(input);
@@ -61,6 +74,8 @@ export const decodeSave = (input: unknown): Result<Save, DomainError> => {
       achievements: dto.achievements,
       history: dto.history.map(toLifeRecord),
       minigames: dto.minigames,
+      partner: dto.partner === null ? null : toPartner(dto.partner),
+      lineage: dto.lineage.map(characterId),
     });
   } catch (error) {
     return err(fail('INVALID_SAVE', error instanceof Error ? error.message : 'Partida inválida'));
@@ -88,4 +103,6 @@ export const encodeSave = (save: Save): SaveDto => ({
     endedAt: record.endedAt,
   })),
   minigames: save.minigames,
+  partner: save.partner,
+  lineage: [...save.lineage],
 });
