@@ -17,7 +17,8 @@ export type DomainEventType =
   | 'attention'
   | 'died'
   | 'new-generation'
-  | 'achievement';
+  | 'achievement'
+  | 'minigame';
 
 export type EventPayloadValue = string | number | boolean;
 

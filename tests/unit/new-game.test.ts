@@ -8,6 +8,7 @@ import { startNewGame } from '../../src/application/use-cases/new-game';
 import { epochMs } from '../../src/core/model/epoch';
 import { testBalance } from '../fixtures/balance';
 import { testCatalog } from '../fixtures/catalog';
+import { validPack } from '../fixtures/pack';
 
 const NOW = epochMs(new Date(2026, 0, 1, 12, 0, 0).getTime());
 
@@ -18,6 +19,7 @@ const emptyDeps = (): GameDeps => ({
   log: new MemoryEventLog(),
   balance: testBalance(),
   catalog: testCatalog,
+  minigames: validPack.minigames,
 });
 
 describe('nueva partida', () => {

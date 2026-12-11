@@ -81,4 +81,22 @@ export const validPack: PackDto = {
     notifications: false,
     debugPanel: false,
   },
+  minigames: [
+    {
+      id: 'guess',
+      nameKey: 'minigame.guess',
+      rounds: 5,
+      happinessPerWin: 1,
+      weightPerWin: 0,
+      dailyCap: 3,
+    },
+    {
+      id: 'catch',
+      nameKey: 'minigame.catch',
+      rounds: 5,
+      happinessPerWin: 1,
+      weightPerWin: -1,
+      dailyCap: 3,
+    },
+  ],
 };

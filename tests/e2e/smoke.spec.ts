@@ -75,3 +75,48 @@ test('recorre las páginas de registros', async ({ page }) => {
   await page.keyboard.press('c');
   await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet');
 });
+
+test('juega un minijuego completo y cobra la recompensa', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12, 0, 0) });
+  await page.goto('/?debug=1');
+  await page.locator('[data-hours="1"]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'baby', { timeout: 10_000 });
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet', { timeout: 10_000 });
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('b');
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'play');
+
+  await page.keyboard.press('b');
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'minigame');
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'intro');
+
+  await page.keyboard.press('b');
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'play');
+
+  for (let round = 0; round < 5; round += 1) {
+    await expect(page.locator('body')).toHaveAttribute('data-phase', 'play');
+    await page.keyboard.press('a');
+    await expect(page.locator('body')).toHaveAttribute('data-phase', 'reveal');
+  }
+
+  await expect(page.locator('body')).toHaveAttribute('data-phase', 'result', { timeout: 5_000 });
+  await page.keyboard.press('b');
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'pet');
+
+  const progress = await page.evaluate(() => {
+    const raw = window.localStorage.getItem('flicky:save:v1');
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw) as {
+      stats?: { games?: number };
+      minigames?: { plays?: { guess?: number } };
+    };
+    return { games: parsed.stats?.games ?? 0, guess: parsed.minigames?.plays?.guess ?? 0 };
+  });
+
+  expect(progress).not.toBeNull();
+  expect(progress?.games).toBe(1);
+  expect(progress?.guess).toBe(1);
+});

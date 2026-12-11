@@ -1,4 +1,10 @@
-import { LCD_HEIGHT, LCD_WIDTH, renderLcd, type LcdScreen } from '../adapters/render/lcd';
+import {
+  LCD_HEIGHT,
+  LCD_WIDTH,
+  renderLcd,
+  type LcdScreen,
+  type MinigameView,
+} from '../adapters/render/lcd';
 import { advanceTimeUseCase } from '../application/use-cases/advance-time';
 import { cleanPoop } from '../application/use-cases/clean';
 import { debugAdvance } from '../application/use-cases/debug-advance';
@@ -6,16 +12,31 @@ import { feedPet } from '../application/use-cases/feed-pet';
 import { giveMedicine } from '../application/use-cases/give-medicine';
 import { startNewGeneration } from '../application/use-cases/new-generation';
 import { playWithPet } from '../application/use-cases/play';
+import { finishMinigame } from '../application/use-cases/play-minigame';
 import { scoldPet } from '../application/use-cases/scold';
 import { toggleLights } from '../application/use-cases/toggle-lights';
 import { createContainer } from '../composition/container';
+import type { MinigameId } from '../core/model/minigame';
 import type { Save } from '../core/model/save';
+import type { SoundId } from '../application/ports/audio';
 import { ACHIEVEMENT_IDS } from '../core/rules/achievements';
 import { careScorePercent } from '../core/rules/scoring';
 import type { DomainError, Result } from '../core/result';
 import { initialState, menuItemAt, pressA, pressC, type UiState } from './navigation';
 
 type Key = 'A' | 'B' | 'C';
+
+interface MinigameRuntime {
+  readonly id: MinigameId;
+  phase: 'intro' | 'play' | 'reveal' | 'result';
+  round: number;
+  wins: number;
+  choice: 'left' | 'right' | null;
+  correct: 'left' | 'right' | null;
+  lastWin: boolean | null;
+  startedAt: number;
+  revealUntil: number;
+}
 
 const KEY_MAP: Readonly<Record<string, Key>> = {
   a: 'A',
@@ -62,6 +83,7 @@ export const boot = async (): Promise<void> => {
   let muted = container.audio.isMuted();
   let evolvingUntil = 0;
   let evolvingCharacter = '';
+  let minigame: MinigameRuntime | null = null;
   const characters = container.pack.characters.map((character) => character.id);
 
   const days = (): number => (save === null ? 0 : Math.floor(save.pet.ageMinutes / (24 * 60)));
@@ -79,6 +101,12 @@ export const boot = async (): Promise<void> => {
         return { kind: 'food', index: state.foodIndex, count: container.foods.length };
       case 'status':
         return { kind: 'records', page: state.recordsPage };
+      case 'play':
+        return { kind: 'play', index: state.gameIndex };
+      case 'minigame':
+        return minigame === null
+          ? { kind: 'play', index: state.gameIndex }
+          : { kind: 'minigame', view: minigameView() };
       case 'dead':
         return { kind: 'dead' };
     }
@@ -88,6 +116,36 @@ export const boot = async (): Promise<void> => {
 
   const screenForRender = (): LcdScreen =>
     isEvolving() ? { kind: 'evolving', characterId: evolvingCharacter } : lcdScreen();
+
+  const gameConfig = (id: MinigameId) =>
+    deps.minigames.find((minigameConfig) => minigameConfig.id === id);
+
+  const currentGameConfig = () => deps.minigames[state.gameIndex] ?? deps.minigames[0];
+
+  const markerPosition = (runtime: MinigameRuntime): number => {
+    const elapsed = Date.now() - runtime.startedAt;
+    const cycle = (elapsed / 12) % 200;
+    return 100 - Math.abs(cycle - 100);
+  };
+
+  const minigameView = (): MinigameView => {
+    const runtime = minigame;
+    if (runtime === null) {
+      return { id: 'guess', phase: 'intro', round: 1, rounds: 5, wins: 0 };
+    }
+    const config = gameConfig(runtime.id);
+    return {
+      id: runtime.id,
+      phase: runtime.phase,
+      round: runtime.round + 1,
+      rounds: config?.rounds ?? 5,
+      wins: runtime.wins,
+      choice: runtime.choice ?? undefined,
+      correct: runtime.correct ?? undefined,
+      marker: runtime.id === 'catch' ? markerPosition(runtime) : undefined,
+      lastWin: runtime.lastWin ?? undefined,
+    };
+  };
 
   const hintText = (): string => {
     if (save === null) {
@@ -123,6 +181,30 @@ export const boot = async (): Promise<void> => {
       }
       case 'status':
         return recordsHint();
+      case 'play': {
+        const config = currentGameConfig();
+        return `${config === undefined ? '' : t(config.nameKey)} · ${t('ui.hintPlay')}`;
+      }
+      case 'minigame': {
+        if (minigame === null) {
+          return t('ui.hintPlay');
+        }
+        const config = gameConfig(minigame.id);
+        const name = config === undefined ? '' : t(config.nameKey);
+        if (minigame.phase === 'intro') {
+          return `${name} · ${t('minigame.start')}`;
+        }
+        if (minigame.phase === 'play') {
+          return `${name} · ${minigame.id === 'guess' ? t('ui.hintMinigame') : t('ui.hintCatch')}`;
+        }
+        if (minigame.phase === 'reveal') {
+          return `${name} · ${t('minigame.wins', { wins: minigame.wins })}`;
+        }
+        return `${name} · ${t('minigame.result', {
+          wins: minigame.wins,
+          rounds: config?.rounds ?? 5,
+        })} · ${t('minigame.claim')}`;
+      }
       case 'dead':
         return t('ui.newEgg');
     }
@@ -195,6 +277,14 @@ export const boot = async (): Promise<void> => {
     body.dataset['character'] = save.pet.characterId;
     body.dataset['page'] = String(state.recordsPage);
 
+    if (screen.kind === 'minigame') {
+      body.dataset['game'] = screen.view.id;
+      body.dataset['phase'] = screen.view.phase;
+    } else {
+      delete body.dataset['game'];
+      delete body.dataset['phase'];
+    }
+
     if (!debugPanel.hidden) {
       debugState.textContent = JSON.stringify(
         {
@@ -222,24 +312,29 @@ export const boot = async (): Promise<void> => {
     const previousStage = save?.pet.stage ?? null;
     save = next;
 
-    if (
-      previousStage !== null &&
-      previousStage !== 'dead' &&
-      next.pet.stage !== 'dead' &&
-      previousStage !== next.pet.stage
-    ) {
-      evolvingCharacter = next.pet.characterId;
-      evolvingUntil = Date.now() + 1600;
+    if (previousStage !== null && previousStage !== next.pet.stage) {
+      if (next.pet.stage === 'dead') {
+        container.audio.play('death');
+      } else {
+        evolvingCharacter = next.pet.characterId;
+        evolvingUntil = Date.now() + 1600;
+        container.audio.play('evolve');
+      }
     }
   };
 
-  const execute = async (command: Promise<Result<Save, DomainError>>): Promise<void> => {
+  const execute = async (
+    command: Promise<Result<Save, DomainError>>,
+    sound: SoundId = 'select',
+  ): Promise<void> => {
     const result = await command;
     if (result.ok) {
       applySave(result.value);
       message = '';
+      container.audio.play(sound);
     } else {
       message = errorText(result.error);
+      container.audio.play('sad');
     }
     state = { ...state, screen: 'pet' };
     render();
@@ -251,6 +346,16 @@ export const boot = async (): Promise<void> => {
     if (item === 'food') {
       state = { ...state, screen: 'food' };
       render();
+      return;
+    }
+    if (item === 'play') {
+      if (container.pack.flags.minigames) {
+        state = { ...state, screen: 'play' };
+        container.audio.play('select');
+        render();
+        return;
+      }
+      await execute(playWithPet(deps)(), 'happy');
       return;
     }
     if (item === 'status') {
@@ -269,19 +374,16 @@ export const boot = async (): Promise<void> => {
 
     switch (item) {
       case 'lights':
-        await execute(toggleLights(deps)());
-        break;
-      case 'play':
-        await execute(playWithPet(deps)());
+        await execute(toggleLights(deps)(), 'select');
         break;
       case 'medicine':
-        await execute(giveMedicine(deps)());
+        await execute(giveMedicine(deps)(), 'happy');
         break;
       case 'clean':
-        await execute(cleanPoop(deps)());
+        await execute(cleanPoop(deps)(), 'poop');
         break;
       case 'scold':
-        await execute(scoldPet(deps)());
+        await execute(scoldPet(deps)(), 'cancel');
         break;
     }
   };
@@ -291,7 +393,152 @@ export const boot = async (): Promise<void> => {
     if (food === undefined) {
       return;
     }
-    await execute(feedPet(deps)(food));
+    await execute(feedPet(deps)(food), 'eat');
+  };
+
+  const startMinigame = (): void => {
+    const config = currentGameConfig();
+    if (config === undefined || save === null) {
+      return;
+    }
+
+    const day = Math.floor(save.pet.ageMinutes / (24 * 60));
+    const plays = save.minigames.day === day ? save.minigames.plays : { guess: 0, catch: 0 };
+    if ((plays[config.id] ?? 0) >= config.dailyCap) {
+      message = t('minigame.cap');
+      render();
+      return;
+    }
+
+    minigame = {
+      id: config.id,
+      phase: 'intro',
+      round: 0,
+      wins: 0,
+      choice: null,
+      correct: null,
+      lastWin: null,
+      startedAt: Date.now(),
+      revealUntil: 0,
+    };
+    state = { ...state, screen: 'minigame' };
+    container.audio.play('select');
+    render();
+  };
+
+  const startRound = (): void => {
+    if (minigame === null) {
+      return;
+    }
+    minigame = {
+      ...minigame,
+      phase: 'play',
+      choice: null,
+      correct: null,
+      lastWin: null,
+      startedAt: Date.now(),
+    };
+    render();
+  };
+
+  const advanceMinigame = (rounds: number): void => {
+    if (minigame === null || minigame.phase !== 'reveal') {
+      return;
+    }
+
+    if (minigame.round + 1 >= rounds) {
+      minigame = { ...minigame, phase: 'result' };
+    } else {
+      minigame = {
+        ...minigame,
+        phase: 'play',
+        round: minigame.round + 1,
+        choice: null,
+        correct: null,
+        lastWin: null,
+        startedAt: Date.now(),
+      };
+    }
+    render();
+  };
+
+  const resolveGuess = (side: 'left' | 'right'): void => {
+    if (minigame === null) {
+      return;
+    }
+    const config = gameConfig(minigame.id);
+    if (config === undefined) {
+      return;
+    }
+
+    const correct = deps.random.next() < 0.5 ? 'left' : 'right';
+    const won = side === correct;
+
+    minigame = {
+      ...minigame,
+      phase: 'reveal',
+      choice: side,
+      correct,
+      lastWin: won,
+      wins: minigame.wins + (won ? 1 : 0),
+      revealUntil: Date.now() + 700,
+    };
+
+    container.audio.play(won ? 'happy' : 'sad');
+    container.haptics.vibrate(won ? 20 : 40);
+    render();
+    window.setTimeout(() => advanceMinigame(config.rounds), 750);
+  };
+
+  const resolveCatch = (): void => {
+    if (minigame === null) {
+      return;
+    }
+    const config = gameConfig(minigame.id);
+    if (config === undefined) {
+      return;
+    }
+
+    const marker = markerPosition(minigame);
+    const won = marker >= 38 && marker <= 62;
+
+    minigame = {
+      ...minigame,
+      phase: 'reveal',
+      lastWin: won,
+      wins: minigame.wins + (won ? 1 : 0),
+      revealUntil: Date.now() + 600,
+    };
+
+    container.audio.play(won ? 'happy' : 'sad');
+    container.haptics.vibrate(won ? 20 : 40);
+    render();
+    window.setTimeout(() => advanceMinigame(config.rounds), 650);
+  };
+
+  const exitMinigame = (): void => {
+    minigame = null;
+    state = { ...state, screen: 'play' };
+    render();
+  };
+
+  const claimMinigame = async (): Promise<void> => {
+    if (minigame === null) {
+      return;
+    }
+
+    const result = await finishMinigame(deps)({ id: minigame.id, wins: minigame.wins });
+    if (result.ok) {
+      applySave(result.value);
+      message = '';
+      container.audio.play('happy');
+    } else {
+      message = errorText(result.error);
+      container.audio.play('sad');
+    }
+    minigame = null;
+    state = { ...state, screen: 'pet' };
+    render();
   };
 
   const handleKey = async (key: Key): Promise<void> => {
@@ -312,12 +559,55 @@ export const boot = async (): Promise<void> => {
       return;
     }
 
+    if (state.screen === 'minigame') {
+      if (minigame === null) {
+        state = { ...state, screen: 'play' };
+        render();
+        return;
+      }
+
+      if (minigame.phase === 'intro') {
+        if (key === 'B') {
+          startRound();
+        } else if (key === 'C') {
+          exitMinigame();
+        }
+        return;
+      }
+
+      if (minigame.phase === 'play') {
+        if (minigame.id === 'guess') {
+          if (key === 'A') {
+            resolveGuess('left');
+          } else if (key === 'C') {
+            resolveGuess('right');
+          }
+        } else if (key === 'B') {
+          resolveCatch();
+        }
+        return;
+      }
+
+      if (minigame.phase === 'result') {
+        if (key === 'B') {
+          await claimMinigame();
+        } else if (key === 'C') {
+          exitMinigame();
+        }
+        return;
+      }
+
+      return;
+    }
+
     if (key === 'A') {
+      container.audio.play('select');
       state = pressA(state, container.foods.length);
       render();
       return;
     }
     if (key === 'C') {
+      container.audio.play('cancel');
       state = pressC(state);
       render();
       return;
@@ -333,6 +623,9 @@ export const boot = async (): Promise<void> => {
       case 'status':
         state = pressC(state);
         render();
+        break;
+      case 'play':
+        startMinigame();
         break;
       case 'pet':
       case 'dead':

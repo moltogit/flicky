@@ -11,7 +11,8 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `model/ids.ts`             | `PetId`, `CharacterId`, `FoodId`; minúsculas, números y guion, 1–64                                                                         |
 | `model/values.ts`          | `Hunger` (0–4), `Happiness` (0–4), `Discipline` (0–100), `Weight` (1–99), `AgeMinutes` (≥0) con `of()` estricto y `clamp()` para simulación |
 | `model/pet.ts`             | `Stage`, `Activity`, `DeathCause`, `Pet`, `PetTimers`, `LifeRecord`, `createPet()`                                                          |
-| `model/save.ts`            | `Save`, `SaveStats`, `SAVE_VERSION` (2), `createSave()`                                                                                     |
+| `model/save.ts`            | `Save`, `SaveStats`, `SAVE_VERSION` (3), `createSave()`                                                                                     |
+| `model/minigame.ts`        | `MinigameId`, `MinigameConfig`, `MinigameProgress`                                                                                          |
 | `model/settings.ts`        | `Settings`, `Locale`, `DEFAULT_SETTINGS`                                                                                                    |
 | `model/balance.ts`         | `Balance`: parámetros de simulación                                                                                                         |
 | `model/character.ts`       | `CharacterRule`, `EvolutionCriteria`, `CharacterCatalog`                                                                                    |
@@ -62,13 +63,14 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `scoldPet()`           | Disciplina solo en llamada falsa, una vez por ciclo                       |
 | `advanceTimeUseCase()` | Aplica el tiempo transcurrido y persiste                                  |
 | `startNewGeneration()` | Memorial, historial y huevo de generación +1                              |
+| `finishMinigame()`     | Valida cap diario, aplica recompensas y persiste el progreso              |
 
 `runCommand()` centraliza el ciclo cargar → catch-up → comando → guardar → log. Si el comando falla, el tiempo transcurrido se persiste igualmente.
 
 ## Esquemas — `src/schemas`
 
-- `save.ts`: formato de disco de la partida (`SaveDto`), versión literal `2`, con `timers` y `deathCause`.
-- `pack.ts`: `PackSchema` con personajes (`criteria` de evolución), comidas, balance, paleta, audio y flags.
+- `save.ts`: formato de disco de la partida (`SaveDto`), versión literal `3`, con `timers`, `deathCause` y `minigames`.
+- `pack.ts`: `PackSchema` con personajes (`criteria` de evolución), comidas, balance, paleta, audio, flags y `minigames`.
 - La validación de disco ocurre en adaptadores (`save-codec.ts`), nunca en la aplicación.
 - `migrations.ts` encadena v1→v2 antes de decodificar.
 

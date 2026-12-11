@@ -11,6 +11,7 @@ import { feedPet } from '../../src/application/use-cases/feed-pet';
 import { giveMedicine } from '../../src/application/use-cases/give-medicine';
 import { startNewGeneration } from '../../src/application/use-cases/new-generation';
 import { playWithPet } from '../../src/application/use-cases/play';
+import { finishMinigame } from '../../src/application/use-cases/play-minigame';
 import { scoldPet } from '../../src/application/use-cases/scold';
 import { toggleLights } from '../../src/application/use-cases/toggle-lights';
 import { epochMs, type EpochMs } from '../../src/core/model/epoch';
@@ -21,6 +22,7 @@ import { DEFAULT_SETTINGS } from '../../src/core/model/settings';
 import { AgeMinutes, Discipline, Happiness, Hunger, Weight } from '../../src/core/model/values';
 import { testBalance } from '../fixtures/balance';
 import { testCatalog } from '../fixtures/catalog';
+import { validPack } from '../fixtures/pack';
 import { makePet } from '../fixtures/pet';
 
 const NOW = epochMs(new Date(2026, 0, 1, 12, 0, 0).getTime());
@@ -76,6 +78,7 @@ const setup = async (
       log,
       balance: testBalance(),
       catalog: testCatalog,
+      minigames: validPack.minigames,
     },
     repository,
     log,
@@ -222,6 +225,68 @@ describe('casos de uso', () => {
       expect(result.value.unlocked).toContain(result.value.pet.characterId);
       expect(result.value.achievements).toContain('hatched');
     }
+  });
+
+  it('cobra un minijuego y aplica recompensas', async () => {
+    const minigame = await setup({
+      pet: makePet({ happiness: Happiness.of(1), weight: Weight.of(5) }),
+    });
+
+    const result = await finishMinigame(minigame.deps)({ id: 'guess', wins: 3 });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.pet.happiness).toBe(4);
+      expect(result.value.stats.games).toBe(1);
+      expect(result.value.minigames.plays.guess).toBe(1);
+    }
+  });
+
+  it('respeta el cap diario y lo reinicia al cambiar de día', async () => {
+    const capped = await setup({
+      pet: makePet({ ageMinutes: AgeMinutes.of(10) }),
+      save: { minigames: { day: 0, plays: { guess: 3, catch: 0 } } },
+    });
+    const blocked = await finishMinigame(capped.deps)({ id: 'guess', wins: 1 });
+
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) {
+      expect(blocked.error.code).toBe('MINIGAME_CAP');
+    }
+
+    const nextDay = await setup({
+      pet: makePet({ ageMinutes: AgeMinutes.of(1441) }),
+      save: { minigames: { day: 0, plays: { guess: 3, catch: 0 } } },
+    });
+    const allowed = await finishMinigame(nextDay.deps)({ id: 'guess', wins: 1 });
+
+    expect(allowed.ok).toBe(true);
+    if (allowed.ok) {
+      expect(allowed.value.minigames.day).toBe(1);
+      expect(allowed.value.minigames.plays.guess).toBe(1);
+    }
+  });
+
+  it('el minijuego de atrapar descuenta peso', async () => {
+    const minigame = await setup({ pet: makePet({ weight: Weight.of(5) }) });
+
+    const result = await finishMinigame(minigame.deps)({ id: 'catch', wins: 2 });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.pet.weight).toBe(3);
+      expect(result.value.minigames.plays.catch).toBe(1);
+    }
+  });
+
+  it('no permite minijuegos en huevo o dormida', async () => {
+    const egg = await setup({
+      pet: makePet({ stage: 'egg', characterId: characterId('egg-01') }),
+    });
+    const asleep = await setup({ pet: makePet({ activity: 'sleeping' }) });
+
+    expect((await finishMinigame(egg.deps)({ id: 'guess', wins: 1 })).ok).toBe(false);
+    expect((await finishMinigame(asleep.deps)({ id: 'guess', wins: 1 })).ok).toBe(false);
   });
 
   it('inicia una nueva generación solo si la anterior murió', async () => {

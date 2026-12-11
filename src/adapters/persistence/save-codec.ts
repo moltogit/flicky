@@ -60,6 +60,7 @@ export const decodeSave = (input: unknown): Result<Save, DomainError> => {
       unlocked: dto.unlocked.map(characterId),
       achievements: dto.achievements,
       history: dto.history.map(toLifeRecord),
+      minigames: dto.minigames,
     });
   } catch (error) {
     return err(fail('INVALID_SAVE', error instanceof Error ? error.message : 'Partida inválida'));
@@ -86,4 +87,5 @@ export const encodeSave = (save: Save): SaveDto => ({
     careScore: record.careScore,
     endedAt: record.endedAt,
   })),
+  minigames: save.minigames,
 });

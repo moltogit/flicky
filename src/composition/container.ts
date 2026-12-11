@@ -1,5 +1,7 @@
 import { NoopAudio } from '../adapters/audio/noop-audio';
+import { WebAudioSynth } from '../adapters/audio/web-audio-synth';
 import { BrowserClock } from '../adapters/clock/browser-clock';
+import { NavigatorHaptics } from '../adapters/haptics/navigator-haptics';
 import { defaultCatalogs, defaultPack } from '../adapters/content/default-pack';
 import { toCharacterCatalog, toFoods } from '../adapters/content/pack-catalog';
 import { CatalogTranslator } from '../adapters/i18n/catalog-translator';
@@ -8,6 +10,7 @@ import { LocalStoragePetRepository } from '../adapters/persistence/local-storage
 import { MemoryPetRepository } from '../adapters/persistence/memory-repo';
 import { CryptoRandom } from '../adapters/random/crypto-random';
 import type { AudioPort } from '../application/ports/audio';
+import type { Haptics } from '../application/ports/haptics';
 import type { PetRepository } from '../application/ports/pet-repository';
 import type { Translator } from '../application/ports/translator';
 import { startNewGame, type PackMeta } from '../application/use-cases/new-game';
@@ -25,6 +28,7 @@ export interface Container {
   readonly foods: readonly Food[];
   readonly translator: Translator;
   readonly audio: AudioPort;
+  readonly haptics: Haptics;
   readonly newGame: () => Promise<Result<Save, DomainError>>;
 }
 
@@ -54,15 +58,21 @@ export const createContainer = (): Container => {
     log: new MemoryEventLog(),
     balance: pack.balance,
     catalog: toCharacterCatalog(pack),
+    minigames: pack.minigames,
   };
   const meta: PackMeta = { id: pack.id, version: pack.version };
+  const audio: AudioPort =
+    typeof window !== 'undefined' && typeof window.AudioContext !== 'undefined'
+      ? new WebAudioSynth()
+      : new NoopAudio();
 
   return {
     deps,
     pack,
     foods: toFoods(pack),
     translator: new CatalogTranslator(defaultCatalogs, detectLocale()),
-    audio: new NoopAudio(),
+    audio,
+    haptics: new NavigatorHaptics(),
     newGame: startNewGame(deps, meta),
   };
 };

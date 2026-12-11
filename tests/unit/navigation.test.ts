@@ -59,4 +59,12 @@ describe('navegación de la UI', () => {
 
     expect(pressC(status).screen).toBe('pet');
   });
+
+  it('abre la selección de minijuegos y cicla', () => {
+    const play: UiState = { ...initialState, screen: 'play', gameIndex: 0 };
+
+    expect(pressA(play, 2).gameIndex).toBe(1);
+    expect(pressA(pressA(play, 2), 2).gameIndex).toBe(0);
+    expect(pressC(play).screen).toBe('menu');
+  });
 });
