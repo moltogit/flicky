@@ -32,8 +32,8 @@
 
 ## Release
 
-- [ ] `package.json` en `1.0.0`.
-- [ ] `CHANGELOG.md` actualizado.
-- [ ] Tag `v1.0.0` y release notes en GitHub.
-- [ ] Deploy de producción verificado.
-- [ ] Rollback documentado y probado.
+- [x] `package.json` en `1.0.0`.
+- [x] `CHANGELOG.md` actualizado.
+- [x] Tag `v1.0.0` y release notes en GitHub.
+- [x] Deploy de producción verificado (CSP, service worker, offline y multi-pestaña).
+- [x] Rollback documentado en `docs/runbook.md`; no se ejecutó en producción.
