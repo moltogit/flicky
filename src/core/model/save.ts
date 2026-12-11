@@ -1,10 +1,11 @@
 import type { EpochMs } from './epoch';
 import type { CharacterId } from './ids';
 import type { MinigameProgress } from './minigame';
+import type { PartnerSnapshot } from './partner';
 import type { LifeRecord, Pet } from './pet';
 import type { Settings } from './settings';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export type SaveVersion = typeof SAVE_VERSION;
 
 export interface SaveStats {
@@ -26,6 +27,8 @@ export interface Save {
   readonly achievements: readonly string[];
   readonly history: readonly LifeRecord[];
   readonly minigames: MinigameProgress;
+  readonly partner: PartnerSnapshot | null;
+  readonly lineage: readonly CharacterId[];
 }
 
 export interface CreateSaveInput {
@@ -51,4 +54,6 @@ export const createSave = (input: CreateSaveInput): Save => ({
   achievements: [],
   history: [],
   minigames: { day: 0, plays: { guess: 0, catch: 0 } },
+  partner: null,
+  lineage: [],
 });

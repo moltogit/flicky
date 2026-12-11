@@ -56,17 +56,30 @@ export const startNewGeneration = (deps: GameDeps) => (): Promise<Result<Save, D
       ? save.unlocked
       : [...save.unlocked, save.pet.characterId];
 
+    const partner = save.partner;
+    const lineage = partner === null ? [] : [save.pet.characterId, partner.characterId];
+    const withPartner =
+      partner !== null && !unlocked.includes(partner.characterId)
+        ? [...unlocked, partner.characterId]
+        : unlocked;
+
     const next: Save = {
       ...save,
       pet,
       lastTick: now,
       stats: EMPTY_STATS,
-      unlocked,
+      unlocked: withPartner,
       history: [...save.history, record],
+      partner: null,
+      lineage,
     };
 
     deps.log.append(
-      domainEvent('new-generation', now, { generation, inheritedFrom: save.pet.characterId }),
+      domainEvent('new-generation', now, {
+        generation,
+        inheritedFrom: save.pet.characterId,
+        partner: partner?.characterId ?? '',
+      }),
     );
 
     return ok(next);

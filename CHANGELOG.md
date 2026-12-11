@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-11
+
+- **Connection**: forma pareja con el código de otra mascota adulta.
+- La cría registra el linaje de ambos, desbloquea al personaje de la pareja en la enciclopedia y se refleja en el historial.
+- Menú 3×3 con un noveno icono para Connection.
+- Save v4 con `partner` y `lineage`, y migración v3→v4.
+
 ## 1.1.0 — 2026-12-11
 
 - Aviso automático cuando hay una versión nueva, con botón para actualizar.

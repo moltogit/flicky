@@ -55,7 +55,7 @@ describe('save codec', () => {
   });
 
   it('rechaza versiones desconocidas', () => {
-    const decoded = decodeSave({ ...encodeSave(makeSave()), version: 4 });
+    const decoded = decodeSave({ ...encodeSave(makeSave()), version: 5 });
 
     expect(decoded.ok).toBe(false);
     if (!decoded.ok) {

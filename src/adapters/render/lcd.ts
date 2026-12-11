@@ -34,6 +34,12 @@ export type LcdScreen =
   | { readonly kind: 'records'; readonly page: number }
   | { readonly kind: 'play'; readonly index: number }
   | { readonly kind: 'settings'; readonly index: number }
+  | {
+      readonly kind: 'connection';
+      readonly ownCharacter: string;
+      readonly partnerCharacter: string | null;
+      readonly ready: boolean;
+    }
   | { readonly kind: 'minigame'; readonly view: MinigameView }
   | { readonly kind: 'evolving'; readonly characterId: string }
   | { readonly kind: 'dead' };
@@ -98,6 +104,7 @@ const ICONS = {
   upload: ['...#...', '..###..', '.#####.', '...#...', '...#...', '...#...', '.......'],
   globe: ['..###..', '.#...#.', '#..#..#', '#######', '#..#..#', '.#...#.', '..###..'],
   bell: ['..###..', '.#####.', '#######', '#######', '.#####.', '...#...', '..###..'],
+  link: ['.##.##.', '#..#..#', '#..#..#', '#..#..#', '.##.##.', '.......', '.......'],
 } as const;
 
 const MENU_ICONS = [
@@ -109,6 +116,7 @@ const MENU_ICONS = [
   ICONS.shout,
   ICONS.heartFull,
   ICONS.gear,
+  ICONS.link,
 ] as const;
 
 const DIGITS: readonly (readonly string[])[] = [
@@ -451,14 +459,14 @@ const renderMenu = (
   palette: LcdPalette,
 ): void => {
   for (let index = 0; index < MENU_ICONS.length; index += 1) {
-    const column = index % 4;
-    const row = Math.floor(index / 4);
-    const cellX = column * 16 + 1;
-    const cellY = row * 20 + 4;
+    const column = index % 3;
+    const row = Math.floor(index / 3);
+    const cellX = column * 21 + 1;
+    const cellY = row * 16;
 
-    drawMap(ctx, MENU_ICONS[index] ?? ICONS.bowl, cellX + 4, cellY + 4, palette.ink);
+    drawMap(ctx, MENU_ICONS[index] ?? ICONS.bowl, cellX + 3, cellY + 1, palette.ink, 2);
     if (index === screen.index) {
-      drawSelection(ctx, cellX, cellY, 15, 17, palette, frame);
+      drawSelection(ctx, cellX, cellY, 20, 16, palette, frame);
     }
   }
 };
@@ -738,6 +746,32 @@ const renderSettings = (ctx: Ctx, index: number, palette: LcdPalette, frame: num
   }
 };
 
+const renderConnection = (
+  ctx: Ctx,
+  screen: {
+    readonly kind: 'connection';
+    readonly ownCharacter: string;
+    readonly partnerCharacter: string | null;
+    readonly ready: boolean;
+  },
+  palette: LcdPalette,
+): void => {
+  drawCharacter(ctx, screen.ownCharacter, 'idle', 0, 4, 16, palette);
+
+  if (screen.partnerCharacter === null) {
+    drawSilhouette(ctx, 'pip', 46, 16, palette.mid);
+  } else {
+    drawCharacter(ctx, screen.partnerCharacter, 'idle', 0, 46, 16, palette);
+  }
+
+  drawMap(ctx, ICONS.heartFull, 29, 20, screen.ready ? palette.ink : palette.mid);
+  drawMap(ctx, ICONS.link, 2, 2, palette.mid);
+
+  if (!screen.ready) {
+    drawMap(ctx, ICONS.alert, 30, 5, palette.mid);
+  }
+};
+
 export const renderLcd = (ctx: Ctx, state: LcdState): void => {
   ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
   rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, state.palette.background);
@@ -762,6 +796,9 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
       break;
     case 'settings':
       renderSettings(ctx, state.screen.index, state.palette, frame);
+      break;
+    case 'connection':
+      renderConnection(ctx, state.screen, state.palette);
       break;
     case 'minigame':
       renderMinigame(ctx, state.screen.view, state.palette);

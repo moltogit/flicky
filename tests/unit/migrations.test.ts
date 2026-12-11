@@ -31,8 +31,15 @@ const currentSave = (): JsonRecord =>
     ),
   ) as JsonRecord;
 
+const toV3 = (save: JsonRecord): JsonRecord => {
+  const copy: JsonRecord = { ...save, version: 3 };
+  delete copy['partner'];
+  delete copy['lineage'];
+  return copy;
+};
+
 const toV2 = (save: JsonRecord): JsonRecord => {
-  const copy: JsonRecord = { ...save, version: 2 };
+  const copy: JsonRecord = { ...toV3(save), version: 2 };
   delete copy['minigames'];
   return copy;
 };
@@ -46,12 +53,12 @@ const toV1 = (save: JsonRecord): JsonRecord => {
 };
 
 describe('migraciones de save', () => {
-  it('actualiza v1 a v3 con temporizadores y minijuegos', () => {
+  it('actualiza v1 a v4 con temporizadores, minijuegos y pareja', () => {
     const decoded = decodeSave(migrateSave(toV1(currentSave())));
 
     expect(decoded.ok).toBe(true);
     if (decoded.ok) {
-      expect(decoded.value.version).toBe(3);
+      expect(decoded.value.version).toBe(4);
       expect(decoded.value.pet.timers).toEqual({
         hungerCarryMinutes: 0,
         happinessCarryMinutes: 0,
@@ -64,16 +71,19 @@ describe('migraciones de save', () => {
         day: 0,
         plays: { guess: 0, catch: 0 },
       });
+      expect(decoded.value.partner).toBeNull();
+      expect(decoded.value.lineage).toEqual([]);
     }
   });
 
-  it('actualiza v2 a v3 añadiendo el progreso de minijuegos', () => {
-    const decoded = decodeSave(migrateSave(toV2(currentSave())));
+  it('actualiza v3 a v4 añadiendo pareja y linaje', () => {
+    const decoded = decodeSave(migrateSave(toV3(currentSave())));
 
     expect(decoded.ok).toBe(true);
     if (decoded.ok) {
-      expect(decoded.value.version).toBe(3);
-      expect(decoded.value.minigames.plays).toEqual({ guess: 0, catch: 0 });
+      expect(decoded.value.version).toBe(4);
+      expect(decoded.value.partner).toBeNull();
+      expect(decoded.value.lineage).toEqual([]);
     }
   });
 

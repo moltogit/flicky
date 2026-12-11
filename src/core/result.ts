@@ -4,6 +4,8 @@ export type DomainErrorCode =
   | 'INVALID_PACK'
   | 'PET_NOT_HATCHED'
   | 'PET_ASLEEP'
+  | 'PET_NOT_ADULT'
+  | 'PARTNER_NOT_ADULT'
   | 'TOO_FULL'
   | 'TOO_HAPPY'
   | 'MINIGAME_CAP'

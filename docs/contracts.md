@@ -11,7 +11,8 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `model/ids.ts`             | `PetId`, `CharacterId`, `FoodId`; minúsculas, números y guion, 1–64                                                                         |
 | `model/values.ts`          | `Hunger` (0–4), `Happiness` (0–4), `Discipline` (0–100), `Weight` (1–99), `AgeMinutes` (≥0) con `of()` estricto y `clamp()` para simulación |
 | `model/pet.ts`             | `Stage`, `Activity`, `DeathCause`, `Pet`, `PetTimers`, `LifeRecord`, `createPet()`                                                          |
-| `model/save.ts`            | `Save`, `SaveStats`, `SAVE_VERSION` (3), `createSave()`                                                                                     |
+| `model/save.ts`            | `Save`, `SaveStats`, `SAVE_VERSION` (4), `createSave()`                                                                                     |
+| `model/partner.ts`         | `PartnerSnapshot`                                                                                                                           |
 | `model/minigame.ts`        | `MinigameId`, `MinigameConfig`, `MinigameProgress`                                                                                          |
 | `model/settings.ts`        | `Settings`, `Locale`, `DEFAULT_SETTINGS`                                                                                                    |
 | `model/balance.ts`         | `Balance`: parámetros de simulación                                                                                                         |
@@ -65,6 +66,7 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 | `advanceTimeUseCase()` | Aplica el tiempo transcurrido y persiste                                  |
 | `startNewGeneration()` | Memorial, historial y huevo de generación +1                              |
 | `finishMinigame()`     | Valida cap diario, aplica recompensas y persiste el progreso              |
+| `connectPartner()`     | Forma pareja a partir del código de una mascota adulta                    |
 | `exportSaveUseCase()`  | Serializa la partida activa como código portable                          |
 | `importSaveUseCase()`  | Valida, migra y guarda una partida importada                              |
 
@@ -72,10 +74,10 @@ Cambiar cualquiera de estos artefactos requiere un ADR, un bump de versión y ac
 
 ## Esquemas — `src/schemas`
 
-- `save.ts`: formato de disco de la partida (`SaveDto`), versión literal `3`, con `timers`, `deathCause` y `minigames`.
+- `save.ts`: formato de disco de la partida (`SaveDto`), versión literal `4`, con `timers`, `deathCause`, `minigames`, `partner` y `lineage`.
 - `pack.ts`: `PackSchema` con personajes (`criteria` de evolución), comidas, balance, paleta, audio, flags y `minigames`.
 - La validación de disco ocurre en adaptadores (`save-codec.ts`), nunca en la aplicación.
-- `migrations.ts` encadena v1→v2 antes de decodificar.
+- `migrations.ts` encadena v1→v2→v3→v4 antes de decodificar.
 
 ## Progreso persistido
 

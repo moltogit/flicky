@@ -68,6 +68,16 @@ describe('navegación de la UI', () => {
     expect(pressC(play).screen).toBe('menu');
   });
 
+  it('incluye Connection como noveno icono y vuelve con C', () => {
+    let state: UiState = { ...initialState, screen: 'menu', menuIndex: 0 };
+    for (let index = 0; index < 8; index += 1) {
+      state = pressA(state, 2);
+    }
+
+    expect(menuItemAt(state)).toBe('connection');
+    expect(pressC({ ...initialState, screen: 'connection' }).screen).toBe('menu');
+  });
+
   it('recorre los ajustes y vuelve al menú', () => {
     let settings: UiState = { ...initialState, screen: 'settings', settingsIndex: 0 };
 
