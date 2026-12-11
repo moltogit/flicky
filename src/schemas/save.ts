@@ -1,3 +1,4 @@
+import './config';
 import { z } from 'zod';
 
 export const StageSchema = z.enum(['egg', 'baby', 'child', 'teen', 'adult', 'dead']);

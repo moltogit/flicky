@@ -1,0 +1,34 @@
+# Changelog
+
+## 1.0.0 — 2026-12-11
+
+Primera versión publicada de Flicky.
+
+### Añadido
+
+- Ciclo de vida completo: huevo, bebé, niño, adolescente, adulto y muerte, con 12 personajes originales.
+- Hambre, felicidad, disciplina, peso, sueño, caca, enfermedad, llamadas de atención y _care mistakes_.
+- Evolución por datos: seis adultos alcanzables según cuidado, disciplina y peso.
+- Dos minijuegos: adivinar el lado y atrapar la fruta, con cap diario y recompensas.
+- Memorial, historial de vidas, enciclopedia y ocho logros.
+- Sonido sintetizado con WebAudio, háptica y silencio persistente.
+- PWA instalable y offline con service worker, manifest e iconos propios.
+- Partida portable: exportar e importar con código y checksum.
+- Multi-pestaña con Web Locks: la segunda pestaña es de solo lectura.
+- i18n español/inglés con selector en ajustes.
+- Accesibilidad: teclado completo, `aria-live`, `aria-label` detallado y `prefers-reduced-motion`.
+- Panel de debug con avance temporal (`?debug=1`).
+
+### Técnico
+
+- Arquitectura hexagonal con fronteras verificadas por ESLint y dependency-cruiser.
+- Dominio determinista por minuto, reloj y aleatoriedad inyectados.
+- Save versionado (v3) con migraciones v1→v2→v3.
+- 140 tests unitarios, 7 flujos E2E y matriz Chromium/Firefox/WebKit.
+- Balance validado con 1 000 vidas por política.
+
+### Limitaciones conocidas
+
+- El arte es procedural (placeholders coherentes); no hay atlas de sprites final.
+- Las notificaciones push quedan para una versión posterior.
+- Sin cuentas ni sincronización en la nube: la partida vive en el dispositivo.

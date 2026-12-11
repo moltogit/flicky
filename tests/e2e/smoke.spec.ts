@@ -171,3 +171,22 @@ test('cambia el idioma desde ajustes', async ({ page }) => {
   await expect(page.locator('body')).toHaveAttribute('data-locale', 'es', { timeout: 10_000 });
   await expect(page.locator('#hint')).toContainText('A: menú');
 });
+
+test('carga con CSP y sin errores de consola', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  await page.goto('/');
+  await expect(page.locator('canvas#lcd')).toBeVisible();
+
+  const policy = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute('content');
+  expect(policy).toContain("default-src 'self'");
+
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+});
