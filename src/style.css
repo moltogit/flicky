@@ -117,6 +117,40 @@ canvas#lcd {
   opacity: 0.45;
 }
 
+.dial {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(72vw, 460px);
+}
+
+.dial-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.5;
+}
+
+.dial input[type='range'] {
+  width: 100%;
+  accent-color: var(--lcd);
+  cursor: pointer;
+}
+
+.dial-ticks {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  opacity: 0.45;
+}
+
+.dial-ticks span[data-active='true'] {
+  opacity: 1;
+  font-weight: 700;
+}
+
 .update-banner {
   position: fixed;
   inset-inline: 0;

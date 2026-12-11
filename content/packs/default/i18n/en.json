@@ -123,5 +123,9 @@
   "ui.connectionNotAdult": "Your pet must be an adult",
   "ui.breed": "Child of {a} and {b}",
   "error.PET_NOT_ADULT": "Your pet must be an adult",
-  "error.PARTNER_NOT_ADULT": "The code does not contain a healthy adult pet"
+  "error.PARTNER_NOT_ADULT": "The code does not contain a healthy adult pet",
+  "dial.cell": "Cell",
+  "dial.home": "Home",
+  "dial.street": "Street",
+  "dial.planet": "Planet"
 }

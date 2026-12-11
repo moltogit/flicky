@@ -33,6 +33,29 @@ import { initialState, menuItemAt, pressA, pressC, type UiState } from './naviga
 type Key = 'A' | 'B' | 'C';
 
 const NOTIFICATIONS_KEY = 'flicky:notifications';
+const DIAL_KEY = 'flicky:dial';
+const SCALE_NAMES = ['cell', 'home', 'street', 'planet'] as const;
+
+const readScale = (): number => {
+  try {
+    const stored = localStorage.getItem(DIAL_KEY);
+    if (stored === null) {
+      return 1;
+    }
+    const raw = Number(stored);
+    return Number.isInteger(raw) && raw >= 0 && raw <= 3 ? raw : 1;
+  } catch {
+    return 1;
+  }
+};
+
+const persistScale = (scale: number): void => {
+  try {
+    localStorage.setItem(DIAL_KEY, String(scale));
+  } catch {
+    // sin almacenamiento: la escala dura solo esta sesión
+  }
+};
 
 const readNotifications = (): boolean => {
   try {
@@ -97,6 +120,8 @@ export const boot = async (): Promise<void> => {
   const updateBanner = must<HTMLElement>('#update-banner');
   const updateText = must<HTMLElement>('#update-text');
   const updateButton = must<HTMLButtonElement>('#update-button');
+  const dialInput = must<HTMLInputElement>('#dial');
+  const dialTicks = Array.from(document.querySelectorAll<HTMLElement>('[data-tick]'));
   const debugPanel = must<HTMLElement>('#debug');
   const debugState = must<HTMLPreElement>('#debug-state');
 
@@ -111,6 +136,29 @@ export const boot = async (): Promise<void> => {
 
   let notificationsEnabled = readNotifications();
   let lastNotificationAt = 0;
+  let scale = readScale();
+
+  const updateDialUi = (): void => {
+    const name = SCALE_NAMES[scale] ?? 'home';
+    dialInput.value = String(scale);
+    dialInput.setAttribute('aria-valuetext', t(`dial.${name}`));
+    for (const tick of dialTicks) {
+      const tickScale = Number(tick.dataset['tick'] ?? '-1');
+      tick.dataset['active'] = String(tickScale === scale);
+      const tickName = SCALE_NAMES[tickScale];
+      if (tickName !== undefined) {
+        tick.textContent = t(`dial.${tickName}`);
+      }
+    }
+  };
+
+  updateDialUi();
+  dialInput.addEventListener('input', () => {
+    scale = Number(dialInput.value);
+    persistScale(scale);
+    updateDialUi();
+    render();
+  });
 
   const notifyAttention = (): void => {
     if (!notificationsEnabled) {
@@ -360,6 +408,7 @@ export const boot = async (): Promise<void> => {
       palette: container.pack.palette,
       characters,
       reducedMotion,
+      scale,
     });
 
     hint.textContent = hintText();
@@ -388,6 +437,7 @@ export const boot = async (): Promise<void> => {
     body.dataset['page'] = String(state.recordsPage);
     body.dataset['readonly'] = readOnly ? 'true' : 'false';
     body.dataset['locale'] = container.translator.locale;
+    body.dataset['scale'] = String(scale);
 
     if (screen.kind === 'minigame') {
       body.dataset['game'] = screen.view.id;
