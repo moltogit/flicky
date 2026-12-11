@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 2026-12-11
+
+- La mascota pasea por la pantalla, respira, rebota y parpadea; dormida respira despacio y la Z flota.
+- Carcasa más grande con bisel: la pantalla queda dentro del óvalo, con marca FLICKY y botones más separados.
+- El movimiento se congela con `prefers-reduced-motion`.
+
 ## 1.4.0 — 2026-12-11
 
 - **Arte final**: atlas de 16×16 para los 12 personajes, con contorno, sombras, vientre y rasgos propios.
