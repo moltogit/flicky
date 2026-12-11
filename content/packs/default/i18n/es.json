@@ -71,5 +71,19 @@
   "achievement.perfect-care": "Cuidado perfecto",
   "achievement.collector": "Coleccionista",
   "ui.evolving": "¡{character} evoluciona!",
-  "ui.memorial": "{character} · {days} d · cuidado {care}% · {cause}"
+  "ui.memorial": "{character} · {days} d · cuidado {care}% · {cause}",
+  "minigame.guess": "Adivina el lado",
+  "minigame.catch": "Atrapa la fruta",
+  "minigame.start": "B: empezar",
+  "minigame.left": "A: izquierda",
+  "minigame.right": "C: derecha",
+  "minigame.round": "Ronda {round}/{rounds}",
+  "minigame.wins": "{wins} aciertos",
+  "minigame.result": "Resultado: {wins}/{rounds}",
+  "minigame.claim": "B: cobrar · C: salir",
+  "minigame.cap": "Ya jugaste bastante hoy",
+  "ui.hintPlay": "A: elegir · B: jugar · C: atrás",
+  "ui.hintMinigame": "A: izquierda · C: derecha",
+  "ui.hintCatch": "B: atrapar",
+  "error.MINIGAME_CAP": "Ya jugaste bastante hoy"
 }

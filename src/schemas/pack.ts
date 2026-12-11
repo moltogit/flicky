@@ -98,6 +98,15 @@ export const FlagsSchema = z.object({
   debugPanel: z.boolean(),
 });
 
+export const MinigameSchema = z.object({
+  id: z.enum(['guess', 'catch']),
+  nameKey: z.string().min(1),
+  rounds: z.number().int().min(1).max(20),
+  happinessPerWin: z.number().int().min(0).max(4),
+  weightPerWin: z.number().int().min(-10).max(10),
+  dailyCap: z.number().int().min(1).max(50),
+});
+
 export const PackSchema = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),
   version: z.string().regex(/^\d+\.\d+\.\d+$/),
@@ -108,6 +117,7 @@ export const PackSchema = z.object({
   palette: PaletteSchema,
   audio: z.record(z.string(), z.string().min(1)),
   flags: FlagsSchema,
+  minigames: z.array(MinigameSchema).min(1),
 });
 
 export type PaletteDto = z.infer<typeof PaletteSchema>;
@@ -115,4 +125,5 @@ export type BalanceDto = z.infer<typeof BalanceSchema>;
 export type FoodDto = z.infer<typeof FoodSchema>;
 export type CharacterDto = z.infer<typeof CharacterSchema>;
 export type FlagsDto = z.infer<typeof FlagsSchema>;
+export type MinigameDto = z.infer<typeof MinigameSchema>;
 export type PackDto = z.infer<typeof PackSchema>;

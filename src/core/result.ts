@@ -6,6 +6,7 @@ export type DomainErrorCode =
   | 'PET_ASLEEP'
   | 'TOO_FULL'
   | 'TOO_HAPPY'
+  | 'MINIGAME_CAP'
   | 'NO_POOP'
   | 'NOT_SICK'
   | 'INVALID_ACTION'

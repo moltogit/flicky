@@ -1,4 +1,5 @@
 import { SAVE_VERSION } from '../../core/model/save';
+import { EMPTY_MINIGAME_PROGRESS } from '../../core/model/minigame';
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -45,6 +46,15 @@ export const migrateSave = (raw: unknown): unknown => {
 
   if (record['version'] === 1) {
     current = migrateV1ToV2(record);
+  }
+
+  const v2 = asRecord(current);
+  if (v2 !== null && v2['version'] === 2) {
+    current = {
+      ...v2,
+      version: 3,
+      minigames: { ...EMPTY_MINIGAME_PROGRESS, plays: { ...EMPTY_MINIGAME_PROGRESS.plays } },
+    };
   }
 
   const migrated = asRecord(current);

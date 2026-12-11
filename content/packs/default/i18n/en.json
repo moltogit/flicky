@@ -71,5 +71,19 @@
   "achievement.perfect-care": "Perfect care",
   "achievement.collector": "Collector",
   "ui.evolving": "{character} is evolving!",
-  "ui.memorial": "{character} · {days} d · care {care}% · {cause}"
+  "ui.memorial": "{character} · {days} d · care {care}% · {cause}",
+  "minigame.guess": "Guess the side",
+  "minigame.catch": "Catch the fruit",
+  "minigame.start": "B: start",
+  "minigame.left": "A: left",
+  "minigame.right": "C: right",
+  "minigame.round": "Round {round}/{rounds}",
+  "minigame.wins": "{wins} hits",
+  "minigame.result": "Result: {wins}/{rounds}",
+  "minigame.claim": "B: claim · C: exit",
+  "minigame.cap": "You played enough today",
+  "ui.hintPlay": "A: choose · B: play · C: back",
+  "ui.hintMinigame": "A: left · C: right",
+  "ui.hintCatch": "B: catch",
+  "error.MINIGAME_CAP": "You played enough today"
 }

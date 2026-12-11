@@ -13,11 +13,27 @@ export interface LcdPalette {
   readonly light: string;
 }
 
+export type MinigamePhase = 'intro' | 'play' | 'reveal' | 'result';
+
+export interface MinigameView {
+  readonly id: 'guess' | 'catch';
+  readonly phase: MinigamePhase;
+  readonly round: number;
+  readonly rounds: number;
+  readonly wins: number;
+  readonly choice?: 'left' | 'right' | undefined;
+  readonly correct?: 'left' | 'right' | undefined;
+  readonly marker?: number | undefined;
+  readonly lastWin?: boolean | undefined;
+}
+
 export type LcdScreen =
   | { readonly kind: 'pet' }
   | { readonly kind: 'menu'; readonly index: number }
   | { readonly kind: 'food'; readonly index: number; readonly count: number }
   | { readonly kind: 'records'; readonly page: number }
+  | { readonly kind: 'play'; readonly index: number }
+  | { readonly kind: 'minigame'; readonly view: MinigameView }
   | { readonly kind: 'evolving'; readonly characterId: string }
   | { readonly kind: 'dead' };
 
@@ -73,6 +89,8 @@ const ICONS = {
   gear: ['..#.#..', '.#####.', '##...##', '#..#..#', '##...##', '.#####.', '..#.#..'],
   star: ['...#...', '..###..', '#######', '.#####.', '..###..', '.#.#.#.', '.......'],
   trophy: ['#######', '#.....#', '.#####.', '..###..', '..###..', '.#####.', '.......'],
+  arrowLeft: ['...#...', '..##...', '.#####.', '#######', '.#####.', '..##...', '...#...'],
+  arrowRight: ['...#...', '...##..', '.#####.', '#######', '.#####.', '...##..', '...#...'],
 } as const;
 
 const MENU_ICONS = [
@@ -620,6 +638,84 @@ const renderEvolving = (
   drawCharacter(ctx, characterId, 'happy', frame, 25, 18, palette);
 };
 
+const renderPlaySelect = (ctx: Ctx, index: number, palette: LcdPalette, frame: number): void => {
+  const icons = [ICONS.ball, ICONS.candy] as const;
+
+  for (let game = 0; game < icons.length; game += 1) {
+    const x = 10 + game * 26;
+    drawMap(ctx, icons[game] ?? ICONS.ball, x, 14, palette.ink, 2);
+    if (game === index) {
+      drawSelection(ctx, x - 3, 10, 20, 22, palette, frame);
+    }
+  }
+
+  rect(ctx, 16, 38, 32, 1, palette.mid);
+};
+
+const renderMinigame = (ctx: Ctx, view: MinigameView, palette: LcdPalette): void => {
+  if (view.phase === 'result') {
+    drawMap(ctx, ICONS.trophy, 27, 10, palette.ink, 2);
+    drawNumber(ctx, view.wins, 24, 32, 1, palette.ink);
+    rect(ctx, 31, 32, 1, 5, palette.mid);
+    drawNumber(ctx, view.rounds, 34, 32, 1, palette.ink);
+    return;
+  }
+
+  drawMap(ctx, ICONS.trophy, 2, 2, palette.ink);
+  drawNumber(ctx, view.wins, 10, 2, 2, palette.ink);
+
+  const dots = Math.min(view.rounds, 8);
+  for (let dot = 0; dot < dots; dot += 1) {
+    rect(ctx, 46 + dot * 2, 3, 1, 3, dot < view.round - 1 ? palette.ink : palette.mid);
+  }
+
+  if (view.id === 'guess') {
+    const boxes: readonly { x: number; side: 'left' | 'right'; icon: readonly string[] }[] = [
+      { x: 8, side: 'left', icon: ICONS.arrowLeft },
+      { x: 40, side: 'right', icon: ICONS.arrowRight },
+    ];
+
+    for (const box of boxes) {
+      const selected = view.choice === box.side;
+      if (selected) {
+        rect(ctx, box.x, 14, 16, 18, palette.mid);
+      }
+      rect(ctx, box.x, 14, 16, 1, palette.mid);
+      rect(ctx, box.x, 31, 16, 1, palette.mid);
+      rect(ctx, box.x, 14, 1, 18, palette.mid);
+      rect(ctx, box.x + 15, 14, 1, 18, palette.mid);
+      drawMap(ctx, box.icon, box.x + 4, 19, selected ? palette.background : palette.ink);
+
+      if (view.phase === 'reveal') {
+        if (view.correct === box.side) {
+          drawMap(ctx, ICONS.star, box.x + 4, 6, palette.ink);
+        } else if (view.choice === box.side) {
+          drawMap(ctx, ICONS.alert, box.x + 5, 6, palette.ink);
+        }
+      }
+    }
+    return;
+  }
+
+  const barX = 6;
+  const barY = 28;
+  const barW = 52;
+  const barH = 6;
+  const targetX = barX + Math.round(barW * 0.38);
+  const targetW = Math.round(barW * 0.24);
+  const marker = Math.max(0, Math.min(100, view.marker ?? 0));
+  const markerX = barX + Math.round((barW * marker) / 100);
+
+  rect(ctx, barX, barY, barW, barH, palette.mid);
+  rect(ctx, targetX, barY, targetW, barH, palette.ink);
+  rect(ctx, markerX - 1, barY - 6, 2, barH + 12, palette.ink);
+  drawMap(ctx, ICONS.candy, markerX - 3, 12, palette.ink);
+
+  if (view.phase === 'reveal') {
+    drawMap(ctx, view.lastWin === true ? ICONS.star : ICONS.alert, 29, 4, palette.ink);
+  }
+};
+
 export const renderLcd = (ctx: Ctx, state: LcdState): void => {
   ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
   rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, state.palette.background);
@@ -637,6 +733,12 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
       break;
     case 'records':
       renderRecords(ctx, state.save, state.screen.page, state.characters, state.palette);
+      break;
+    case 'play':
+      renderPlaySelect(ctx, state.screen.index, state.palette, state.frame);
+      break;
+    case 'minigame':
+      renderMinigame(ctx, state.screen.view, state.palette);
       break;
     case 'evolving':
       renderEvolving(ctx, state.screen.characterId, state.frame, state.palette);

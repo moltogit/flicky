@@ -8,7 +8,9 @@ import { createSave } from '../../src/core/model/save';
 import { DEFAULT_SETTINGS } from '../../src/core/model/settings';
 import { Happiness, Hunger, Weight } from '../../src/core/model/values';
 
-const v2Save = (): Record<string, unknown> =>
+type JsonRecord = Record<string, unknown>;
+
+const currentSave = (): JsonRecord =>
   JSON.parse(
     JSON.stringify(
       createSave({
@@ -27,22 +29,29 @@ const v2Save = (): Record<string, unknown> =>
         settings: DEFAULT_SETTINGS,
       }),
     ),
-  ) as Record<string, unknown>;
+  ) as JsonRecord;
 
-const toV1 = (save: Record<string, unknown>): Record<string, unknown> => {
-  const pet = { ...(save['pet'] as Record<string, unknown>) };
+const toV2 = (save: JsonRecord): JsonRecord => {
+  const copy: JsonRecord = { ...save, version: 2 };
+  delete copy['minigames'];
+  return copy;
+};
+
+const toV1 = (save: JsonRecord): JsonRecord => {
+  const v2 = toV2(save);
+  const pet = { ...(v2['pet'] as JsonRecord) };
   delete pet['timers'];
-  return { ...save, version: 1, pet };
+  delete pet['deathCause'];
+  return { ...v2, version: 1, pet };
 };
 
 describe('migraciones de save', () => {
-  it('actualiza v1 a v2 añadiendo temporizadores por defecto', () => {
-    const migrated = migrateSave(toV1(v2Save()));
-    const decoded = decodeSave(migrated);
+  it('actualiza v1 a v3 con temporizadores y minijuegos', () => {
+    const decoded = decodeSave(migrateSave(toV1(currentSave())));
 
     expect(decoded.ok).toBe(true);
     if (decoded.ok) {
-      expect(decoded.value.version).toBe(2);
+      expect(decoded.value.version).toBe(3);
       expect(decoded.value.pet.timers).toEqual({
         hungerCarryMinutes: 0,
         happinessCarryMinutes: 0,
@@ -51,18 +60,32 @@ describe('migraciones de save', () => {
         neglectMinutes: 0,
         lastScoldedCycle: null,
       });
+      expect(decoded.value.minigames).toEqual({
+        day: 0,
+        plays: { guess: 0, catch: 0 },
+      });
+    }
+  });
+
+  it('actualiza v2 a v3 añadiendo el progreso de minijuegos', () => {
+    const decoded = decodeSave(migrateSave(toV2(currentSave())));
+
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) {
+      expect(decoded.value.version).toBe(3);
+      expect(decoded.value.minigames.plays).toEqual({ guess: 0, catch: 0 });
     }
   });
 
   it('deja intacta una versión desconocida', () => {
-    const future = { ...v2Save(), version: 99 };
+    const future = { ...currentSave(), version: 99 };
 
     expect(migrateSave(future)).toEqual(future);
     expect(decodeSave(migrateSave(future)).ok).toBe(false);
   });
 
-  it('no toca un save v2 válido', () => {
-    const save = v2Save();
+  it('no toca un save actual válido', () => {
+    const save = currentSave();
 
     expect(migrateSave(save)).toEqual(save);
     expect(decodeSave(migrateSave(save)).ok).toBe(true);

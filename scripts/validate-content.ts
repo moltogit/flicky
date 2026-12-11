@@ -91,6 +91,11 @@ export const validatePack = (
     errors.push(`comida duplicada: "${id}"`);
   }
 
+  const minigameIds = data.minigames.map((minigame) => minigame.id);
+  for (const id of findDuplicates(minigameIds)) {
+    errors.push(`minijuego duplicado: "${id}"`);
+  }
+
   const knownCharacters = new Set(characterIds);
   for (const character of data.characters) {
     for (const from of character.evolution.from) {
@@ -133,6 +138,7 @@ export const validatePack = (
     data.nameKey,
     ...data.characters.map((character) => character.nameKey),
     ...data.foods.map((food) => food.nameKey),
+    ...data.minigames.map((minigame) => minigame.nameKey),
   ];
   errors.push(...missingLocaleKeys(nameKeys, locales, 'i18n'));
 

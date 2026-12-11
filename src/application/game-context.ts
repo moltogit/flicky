@@ -1,5 +1,6 @@
 import type { Balance } from '../core/model/balance';
 import type { CharacterCatalog } from '../core/model/character';
+import type { MinigameConfig } from '../core/model/minigame';
 import type { Clock } from './ports/clock';
 import type { EventLog } from './ports/event-log';
 import type { PetRepository } from './ports/pet-repository';
@@ -13,4 +14,5 @@ export interface GameDeps {
   readonly log: EventLog;
   readonly balance: Balance;
   readonly catalog: CharacterCatalog;
+  readonly minigames: readonly MinigameConfig[];
 }

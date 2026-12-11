@@ -69,8 +69,16 @@ export const SaveStatsDtoSchema = z.object({
   games: z.number().int().nonnegative(),
 });
 
+export const MinigameProgressDtoSchema = z.object({
+  day: z.number().int().nonnegative(),
+  plays: z.object({
+    guess: z.number().int().nonnegative(),
+    catch: z.number().int().nonnegative(),
+  }),
+});
+
 export const SaveDtoSchema = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   pet: PetDtoSchema,
   lastTick: z.number().int().nonnegative(),
   createdAt: z.number().int().nonnegative(),
@@ -81,6 +89,7 @@ export const SaveDtoSchema = z.object({
   unlocked: z.array(z.string().min(1)),
   achievements: z.array(z.string().min(1)),
   history: z.array(LifeRecordDtoSchema),
+  minigames: MinigameProgressDtoSchema,
 });
 
 export type PetDto = z.infer<typeof PetDtoSchema>;
