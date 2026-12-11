@@ -3,6 +3,7 @@ import { toViewModel } from '../../application/view-model';
 import { ACHIEVEMENT_IDS } from '../../core/rules/achievements';
 import { careScorePercent } from '../../core/rules/scoring';
 import { ART_SIZE, getCharacterArt } from './character-art';
+import { bobY, isBlinking, walkAmplitude, wanderX, type Mood } from './motion';
 
 export const LCD_WIDTH = 64;
 export const LCD_HEIGHT = 48;
@@ -152,8 +153,6 @@ const drawNumber = (
   }
 };
 
-type Mood = 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead';
-
 const drawEye = (
   ctx: Ctx,
   x: number,
@@ -196,7 +195,7 @@ const drawFace = (
   frame: number,
   palette: LcdPalette,
 ): void => {
-  const blink = (mood === 'idle' || mood === 'happy') && frame % 64 >= 58;
+  const blink = isBlinking(frame, mood);
 
   for (const eye of eyes) {
     drawEye(ctx, eye.x, eye.y, mood, blink, palette);
@@ -247,7 +246,7 @@ const drawCharacter = (
     return;
   }
 
-  const bob = mood === 'idle' || mood === 'happy' ? (frame % 16 < 8 ? 0 : -1) : 0;
+  const bob = bobY(frame, mood);
   const top = y + bob;
   const eyes: { x: number; y: number }[] = [];
 
@@ -274,7 +273,8 @@ const drawCharacter = (
   }
 
   if (mood === 'sleep') {
-    drawMap(ctx, ICONS.sleep, x + 13, top - 6, palette.mid);
+    const drift = frame % 32 < 16 ? 0 : -1;
+    drawMap(ctx, ICONS.sleep, x + 13, top - 6 + drift, palette.mid);
   }
 };
 
@@ -419,16 +419,18 @@ const renderPet = (
               ? 'happy'
               : 'idle';
 
+  const walk = wanderX(frame, walkAmplitude(scale, mood));
+
   if (scale === 0) {
     ctx.save();
-    ctx.translate(16, 8);
+    ctx.translate(16 + walk, 8);
     ctx.scale(2, 2);
     drawCharacter(ctx, pet.characterId, mood, frame, 0, 0, palette);
     ctx.restore();
   } else {
     const position =
       scale === 2 ? { x: 42, y: 24 } : scale === 3 ? { x: 30, y: 24 } : { x: 24, y: 24 };
-    drawCharacter(ctx, pet.characterId, mood, frame, position.x, position.y, palette);
+    drawCharacter(ctx, pet.characterId, mood, frame, position.x + walk, position.y, palette);
   }
 
   for (let index = 0; index < pet.poop; index += 1) {
