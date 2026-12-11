@@ -105,5 +105,13 @@
   "error.STORAGE_QUOTA": "No space left to save",
   "error.STORAGE_UNKNOWN": "Could not save",
   "status.hunger": "Hunger",
-  "status.happiness": "Happiness"
+  "status.happiness": "Happiness",
+  "settings.notifications": "Notifications",
+  "ui.notificationsOn": "Alerts on (while the app is open)",
+  "ui.notificationsOff": "Alerts off",
+  "ui.notificationsDenied": "Notification permission denied",
+  "ui.notificationTitle": "Flicky needs you",
+  "ui.notificationBody": "Check its hunger, happiness or health.",
+  "ui.updateAvailable": "A new version is available",
+  "ui.updateNow": "Update"
 }

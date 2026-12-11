@@ -69,10 +69,13 @@ describe('navegación de la UI', () => {
   });
 
   it('recorre los ajustes y vuelve al menú', () => {
-    const settings: UiState = { ...initialState, screen: 'settings', settingsIndex: 0 };
+    let settings: UiState = { ...initialState, screen: 'settings', settingsIndex: 0 };
 
     expect(pressA(settings, 2).settingsIndex).toBe(1);
-    expect(pressA(pressA(pressA(pressA(settings, 2), 2), 2), 2).settingsIndex).toBe(0);
-    expect(pressC(settings).screen).toBe('menu');
+    for (let index = 0; index < 5; index += 1) {
+      settings = pressA(settings, 2);
+    }
+    expect(settings.settingsIndex).toBe(0);
+    expect(pressC({ ...initialState, screen: 'settings' }).screen).toBe('menu');
   });
 });

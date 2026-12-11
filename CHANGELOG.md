@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 — 2026-12-11
+
+- Aviso automático cuando hay una versión nueva, con botón para actualizar.
+- Versión visible bajo el dispositivo.
+- Notificaciones opt-in para avisar cuando la mascota necesita atención (mientras la app siga abierta).
+
 ## 1.0.0 — 2026-12-11
 
 Primera versión publicada de Flicky.

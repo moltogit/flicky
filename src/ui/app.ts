@@ -6,6 +6,7 @@ import {
   type MinigameView,
 } from '../adapters/render/lcd';
 import { exportSaveCode, importSaveCode } from '../adapters/persistence/transfer';
+import { registerSW } from 'virtual:pwa-register';
 import { advanceTimeUseCase } from '../application/use-cases/advance-time';
 import { cleanPoop } from '../application/use-cases/clean';
 import { debugAdvance } from '../application/use-cases/debug-advance';
@@ -23,11 +24,30 @@ import type { Save } from '../core/model/save';
 import type { SoundId } from '../application/ports/audio';
 import { ACHIEVEMENT_IDS } from '../core/rules/achievements';
 import { isClockBehind } from '../core/rules/clock';
+import { needsAttention } from '../core/rules/needs-attention';
 import { careScorePercent } from '../core/rules/scoring';
 import type { DomainError, Result } from '../core/result';
 import { initialState, menuItemAt, pressA, pressC, type UiState } from './navigation';
 
 type Key = 'A' | 'B' | 'C';
+
+const NOTIFICATIONS_KEY = 'flicky:notifications';
+
+const readNotifications = (): boolean => {
+  try {
+    return localStorage.getItem(NOTIFICATIONS_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const persistNotifications = (enabled: boolean): void => {
+  try {
+    localStorage.setItem(NOTIFICATIONS_KEY, enabled ? '1' : '0');
+  } catch {
+    // sin almacenamiento: el aviso dura solo esta sesión
+  }
+};
 
 interface MinigameRuntime {
   readonly id: MinigameId;
@@ -72,6 +92,10 @@ export const boot = async (): Promise<void> => {
   context.imageSmoothingEnabled = false;
 
   const hint = must<HTMLParagraphElement>('#hint');
+  const versionLabel = must<HTMLParagraphElement>('#version');
+  const updateBanner = must<HTMLElement>('#update-banner');
+  const updateText = must<HTMLElement>('#update-text');
+  const updateButton = must<HTMLButtonElement>('#update-button');
   const debugPanel = must<HTMLElement>('#debug');
   const debugState = must<HTMLPreElement>('#debug-state');
 
@@ -79,6 +103,37 @@ export const boot = async (): Promise<void> => {
   const deps = container.deps;
   const t = container.translator.t.bind(container.translator);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  versionLabel.textContent = `v${__APP_VERSION__}`;
+  updateText.textContent = t('ui.updateAvailable');
+  updateButton.textContent = t('ui.updateNow');
+
+  let notificationsEnabled = readNotifications();
+  let lastNotificationAt = 0;
+
+  const notifyAttention = (): void => {
+    if (!notificationsEnabled) {
+      return;
+    }
+    if (Date.now() - lastNotificationAt < 30 * 60_000) {
+      return;
+    }
+    lastNotificationAt = Date.now();
+    container.notifier.notify(t('ui.notificationTitle'), t('ui.notificationBody'));
+  };
+
+  const updateServiceWorker = registerSW({
+    immediate: true,
+    onNeedRefresh() {
+      updateText.textContent = t('ui.updateAvailable');
+      updateButton.textContent = t('ui.updateNow');
+      updateBanner.hidden = false;
+    },
+  });
+
+  updateButton.addEventListener('click', () => {
+    void updateServiceWorker(true);
+  });
 
   let save: Save | null = null;
   let state: UiState = initialState;
@@ -202,6 +257,7 @@ export const boot = async (): Promise<void> => {
           'settings.export',
           'settings.import',
           'settings.language',
+          'settings.notifications',
         ] as const;
         const key = keys[state.settingsIndex] ?? 'settings.sound';
         return `${t(key)} · ${t('ui.hintSettings')}`;
@@ -347,6 +403,7 @@ export const boot = async (): Promise<void> => {
 
   const applySave = (next: Save): void => {
     const previousStage = save?.pet.stage ?? null;
+    const previousNeedsAttention = save !== null && needsAttention(save.pet);
     save = next;
 
     if (previousStage !== null && previousStage !== next.pet.stage) {
@@ -357,6 +414,15 @@ export const boot = async (): Promise<void> => {
         evolvingUntil = Date.now() + 1600;
         container.audio.play('evolve');
       }
+    }
+
+    if (
+      notificationsEnabled &&
+      !previousNeedsAttention &&
+      needsAttention(next.pet) &&
+      document.hidden
+    ) {
+      notifyAttention();
     }
   };
 
@@ -622,13 +688,29 @@ export const boot = async (): Promise<void> => {
       return;
     }
 
-    const nextLocale = container.translator.locale === 'es' ? 'en' : 'es';
-    try {
-      localStorage.setItem('flicky:locale', nextLocale);
-    } catch {
-      // sin almacenamiento: el idioma vuelve al del navegador al recargar
+    if (state.settingsIndex === 3) {
+      const nextLocale = container.translator.locale === 'es' ? 'en' : 'es';
+      try {
+        localStorage.setItem('flicky:locale', nextLocale);
+      } catch {
+        // sin almacenamiento: el idioma vuelve al del navegador al recargar
+      }
+      window.location.reload();
+      return;
     }
-    window.location.reload();
+
+    const permission = container.notifier.permission();
+    if (permission === 'granted') {
+      notificationsEnabled = !notificationsEnabled;
+      persistNotifications(notificationsEnabled);
+      message = t(notificationsEnabled ? 'ui.notificationsOn' : 'ui.notificationsOff');
+    } else {
+      const result = await container.notifier.requestPermission();
+      notificationsEnabled = result === 'granted';
+      persistNotifications(notificationsEnabled);
+      message = t(result === 'granted' ? 'ui.notificationsOn' : 'ui.notificationsDenied');
+    }
+    render();
   };
 
   const handleKey = async (key: Key): Promise<void> => {
@@ -731,7 +813,10 @@ export const boot = async (): Promise<void> => {
   };
 
   const refresh = async (): Promise<void> => {
-    if (readOnly || save === null || save.pet.stage === 'dead' || document.hidden) {
+    if (readOnly || save === null || save.pet.stage === 'dead') {
+      return;
+    }
+    if (document.hidden && !notificationsEnabled) {
       return;
     }
 
@@ -820,6 +905,9 @@ export const boot = async (): Promise<void> => {
   }, 10_000);
 
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden && save !== null && notificationsEnabled && needsAttention(save.pet)) {
+      notifyAttention();
+    }
     void refresh();
   });
   window.addEventListener('pagehide', () => {
