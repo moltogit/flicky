@@ -59,6 +59,7 @@ describe('catálogos i18n', () => {
       'settings.export',
       'settings.import',
       'settings.language',
+      'settings.notifications',
       'minigame.guess',
       'minigame.catch',
     ];

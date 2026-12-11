@@ -9,9 +9,11 @@ import { MemoryEventLog } from '../adapters/logging/memory-log';
 import { LocalStoragePetRepository } from '../adapters/persistence/local-storage-repo';
 import { MemoryPetRepository } from '../adapters/persistence/memory-repo';
 import { WebLocksAdapter } from '../adapters/lock/web-locks';
+import { WebNotifier } from '../adapters/notifications/web-notifier';
 import { CryptoRandom } from '../adapters/random/crypto-random';
 import type { AudioPort } from '../application/ports/audio';
 import type { Haptics } from '../application/ports/haptics';
+import type { Notifier } from '../application/ports/notifier';
 import type { SingleWriterLock } from '../application/ports/single-writer-lock';
 import type { PetRepository } from '../application/ports/pet-repository';
 import type { Translator } from '../application/ports/translator';
@@ -32,6 +34,7 @@ export interface Container {
   readonly audio: AudioPort;
   readonly haptics: Haptics;
   readonly lock: SingleWriterLock;
+  readonly notifier: Notifier;
   readonly newGame: () => Promise<Result<Save, DomainError>>;
 }
 
@@ -86,6 +89,7 @@ export const createContainer = (): Container => {
     audio,
     haptics: new NavigatorHaptics(),
     lock: new WebLocksAdapter(),
+    notifier: new WebNotifier(),
     newGame: startNewGame(deps, meta),
   };
 };

@@ -97,6 +97,7 @@ const ICONS = {
   download: ['...#...', '...#...', '...#...', '.#####.', '..###..', '...#...', '.......'],
   upload: ['...#...', '..###..', '.#####.', '...#...', '...#...', '...#...', '.......'],
   globe: ['..###..', '.#...#.', '#..#..#', '#######', '#..#..#', '.#...#.', '..###..'],
+  bell: ['..###..', '.#####.', '#######', '#######', '.#####.', '...#...', '..###..'],
 } as const;
 
 const MENU_ICONS = [
@@ -723,17 +724,18 @@ const renderMinigame = (ctx: Ctx, view: MinigameView, palette: LcdPalette): void
 };
 
 const renderSettings = (ctx: Ctx, index: number, palette: LcdPalette, frame: number): void => {
-  const icons = [ICONS.speaker, ICONS.download, ICONS.upload, ICONS.globe] as const;
+  const icons = [ICONS.speaker, ICONS.download, ICONS.upload, ICONS.globe, ICONS.bell] as const;
 
   for (let item = 0; item < icons.length; item += 1) {
-    const x = 1 + item * 16;
-    drawMap(ctx, icons[item] ?? ICONS.speaker, x + 1, 14, palette.ink, 2);
+    const column = item % 3;
+    const row = Math.floor(item / 3);
+    const x = 4 + column * 20;
+    const y = 6 + row * 22;
+    drawMap(ctx, icons[item] ?? ICONS.speaker, x + 1, y + 1, palette.ink, 2);
     if (item === index) {
-      drawSelection(ctx, x - 1, 10, 18, 22, palette, frame);
+      drawSelection(ctx, x - 1, y - 1, 18, 18, palette, frame);
     }
   }
-
-  rect(ctx, 16, 38, 32, 1, palette.mid);
 };
 
 export const renderLcd = (ctx: Ctx, state: LcdState): void => {

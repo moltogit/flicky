@@ -105,5 +105,13 @@
   "error.STORAGE_QUOTA": "Sin espacio para guardar",
   "error.STORAGE_UNKNOWN": "No se pudo guardar",
   "status.hunger": "Hambre",
-  "status.happiness": "Felicidad"
+  "status.happiness": "Felicidad",
+  "settings.notifications": "Notificaciones",
+  "ui.notificationsOn": "Avisos activados (mientras la app esté abierta)",
+  "ui.notificationsOff": "Avisos desactivados",
+  "ui.notificationsDenied": "Permiso de notificaciones denegado",
+  "ui.notificationTitle": "Flicky te necesita",
+  "ui.notificationBody": "Revisa su hambre, felicidad o salud.",
+  "ui.updateAvailable": "Nueva versión disponible",
+  "ui.updateNow": "Actualizar"
 }

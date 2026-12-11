@@ -34,6 +34,7 @@
         </div>
       </div>
       <p id="hint" class="hint" aria-live="polite">Cargando Flicky…</p>
+      <p id="version" class="version"></p>
       <section id="debug" class="debug" hidden>
         <h2>Debug</h2>
         <div class="debug-actions">
@@ -44,6 +45,10 @@
         <pre id="debug-state"></pre>
       </section>
     </main>
+    <div id="update-banner" class="update-banner" hidden>
+      <span id="update-text">Nueva versión disponible</span>
+      <button id="update-button" type="button">Actualizar</button>
+    </div>
     <script type="module" src="/src/composition/main.ts"></script>
   </body>
 </html>
