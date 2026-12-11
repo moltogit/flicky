@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 — 2026-12-11
+
+- **Arte final**: atlas de 16×16 para los 12 personajes, con contorno, sombras, vientre y rasgos propios.
+- Expresiones por estado: normal, feliz, triste, dormido, enfermo y muerto, con parpadeo y respiración.
+- Siluetas sólidas para los personajes no descubiertos en la enciclopedia.
+- Fondo del hogar mejorado (planta con maceta).
+
 ## 1.3.0 — 2026-12-11
 
 - **Dial de Paradise**: cuatro escalas visuales (celular, hogar, calle y planeta) con fondos propios y distinto tamaño/posición de la mascota.
