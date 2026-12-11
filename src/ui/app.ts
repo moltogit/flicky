@@ -78,6 +78,7 @@ export const boot = async (): Promise<void> => {
   const container = createContainer();
   const deps = container.deps;
   const t = container.translator.t.bind(container.translator);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let save: Save | null = null;
   let state: UiState = initialState;
@@ -196,7 +197,12 @@ export const boot = async (): Promise<void> => {
         return `${config === undefined ? '' : t(config.nameKey)} · ${t('ui.hintPlay')}`;
       }
       case 'settings': {
-        const keys = ['settings.sound', 'settings.export', 'settings.import'] as const;
+        const keys = [
+          'settings.sound',
+          'settings.export',
+          'settings.import',
+          'settings.language',
+        ] as const;
         const key = keys[state.settingsIndex] ?? 'settings.sound';
         return `${t(key)} · ${t('ui.hintSettings')}`;
       }
@@ -278,13 +284,27 @@ export const boot = async (): Promise<void> => {
       frame,
       palette: container.pack.palette,
       characters,
+      reducedMotion,
     });
 
     hint.textContent = hintText();
-    canvas.setAttribute(
-      'aria-label',
-      `${save.pet.characterId}, ${t('status.age')} ${days()}, ${t('status.weight')} ${save.pet.weight}`,
-    );
+    const characterName = t(`char.${save.pet.characterId}`);
+    const petLabel =
+      save.pet.stage === 'egg'
+        ? characterName
+        : [
+            characterName,
+            `${t('status.age')} ${t('status.days', { days: days() })}`,
+            `${t('status.hunger')} ${save.pet.hunger}/4`,
+            `${t('status.happiness')} ${save.pet.happiness}/4`,
+            `${t('status.weight')} ${save.pet.weight}`,
+            `${t('status.discipline')} ${save.pet.discipline}%`,
+            save.pet.sick ? t('ui.sick') : '',
+            save.pet.activity === 'sleeping' ? t('ui.sleeping') : '',
+          ]
+            .filter((part) => part.length > 0)
+            .join(', ');
+    canvas.setAttribute('aria-label', petLabel);
 
     const body = document.body;
     body.dataset['screen'] = screen.kind;
@@ -292,6 +312,7 @@ export const boot = async (): Promise<void> => {
     body.dataset['character'] = save.pet.characterId;
     body.dataset['page'] = String(state.recordsPage);
     body.dataset['readonly'] = readOnly ? 'true' : 'false';
+    body.dataset['locale'] = container.translator.locale;
 
     if (screen.kind === 'minigame') {
       body.dataset['game'] = screen.view.id;
@@ -583,20 +604,31 @@ export const boot = async (): Promise<void> => {
       return;
     }
 
-    const code = window.prompt(t('settings.importPrompt'));
-    if (code === null || code.trim().length === 0) {
+    if (state.settingsIndex === 2) {
+      const code = window.prompt(t('settings.importPrompt'));
+      if (code === null || code.trim().length === 0) {
+        return;
+      }
+
+      const result = await importSaveUseCase(deps, importSaveCode)(code);
+      if (result.ok) {
+        window.location.reload();
+        return;
+      }
+
+      message =
+        result.error.code === 'INVALID_SAVE' ? t('settings.importError') : errorText(result.error);
+      render();
       return;
     }
 
-    const result = await importSaveUseCase(deps, importSaveCode)(code);
-    if (result.ok) {
-      window.location.reload();
-      return;
+    const nextLocale = container.translator.locale === 'es' ? 'en' : 'es';
+    try {
+      localStorage.setItem('flicky:locale', nextLocale);
+    } catch {
+      // sin almacenamiento: el idioma vuelve al del navegador al recargar
     }
-
-    message =
-      result.error.code === 'INVALID_SAVE' ? t('settings.importError') : errorText(result.error);
-    render();
+    window.location.reload();
   };
 
   const handleKey = async (key: Key): Promise<void> => {

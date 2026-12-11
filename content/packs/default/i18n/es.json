@@ -96,5 +96,14 @@
   "settings.importError": "Código de partida inválido",
   "ui.hintSettings": "A: elegir · B: activar · C: atrás",
   "ui.readOnly": "Flicky está abierto en otra pestaña. Esta pestaña es de solo lectura.",
-  "ui.clockWarning": "El reloj del dispositivo parece haber retrocedido."
+  "ui.clockWarning": "El reloj del dispositivo parece haber retrocedido.",
+  "settings.language": "Idioma",
+  "error.INVALID_VALUE": "Valor inválido",
+  "error.INVALID_PACK": "Contenido inválido",
+  "error.LOCKED": "Abierto en otra pestaña",
+  "error.STORAGE_CORRUPT": "Partida dañada",
+  "error.STORAGE_QUOTA": "Sin espacio para guardar",
+  "error.STORAGE_UNKNOWN": "No se pudo guardar",
+  "status.hunger": "Hambre",
+  "status.happiness": "Felicidad"
 }

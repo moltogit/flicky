@@ -71,6 +71,18 @@ describe('evolución por datos', () => {
         {
           ...base,
           careMistakes: 0,
+          discipline: Discipline.of(75),
+          weight: Weight.of(10),
+        },
+        'adult',
+        testCatalog,
+      ),
+    ).toBe('lumi');
+    expect(
+      selectCharacter(
+        {
+          ...base,
+          careMistakes: 0,
           discipline: Discipline.of(85),
           weight: Weight.of(10),
         },

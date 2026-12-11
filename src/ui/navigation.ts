@@ -32,7 +32,7 @@ export const initialState: UiState = {
   settingsIndex: 0,
 };
 
-export const SETTINGS_ITEMS = 3;
+export const SETTINGS_ITEMS = 4;
 
 export const RECORD_PAGES = 4;
 

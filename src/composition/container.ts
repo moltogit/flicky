@@ -36,6 +36,15 @@ export interface Container {
 }
 
 const detectLocale = (): Locale => {
+  try {
+    const stored = localStorage.getItem('flicky:locale');
+    if (stored === 'es' || stored === 'en') {
+      return stored;
+    }
+  } catch {
+    // almacenamiento bloqueado: se usa el idioma del navegador
+  }
+
   const language = typeof navigator === 'undefined' ? 'es' : navigator.language.toLowerCase();
   return language.startsWith('en') ? 'en' : 'es';
 };
