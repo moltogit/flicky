@@ -96,5 +96,14 @@
   "settings.importError": "Invalid save code",
   "ui.hintSettings": "A: choose · B: activate · C: back",
   "ui.readOnly": "Flicky is open in another tab. This tab is read-only.",
-  "ui.clockWarning": "The device clock seems to have moved backwards."
+  "ui.clockWarning": "The device clock seems to have moved backwards.",
+  "settings.language": "Language",
+  "error.INVALID_VALUE": "Invalid value",
+  "error.INVALID_PACK": "Invalid content",
+  "error.LOCKED": "Open in another tab",
+  "error.STORAGE_CORRUPT": "Save is damaged",
+  "error.STORAGE_QUOTA": "No space left to save",
+  "error.STORAGE_UNKNOWN": "Could not save",
+  "status.hunger": "Hunger",
+  "status.happiness": "Happiness"
 }

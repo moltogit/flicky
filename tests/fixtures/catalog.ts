@@ -29,7 +29,7 @@ export const testCatalog: CharacterCatalog = [
   character('lumi', 'adult', ['tizo', 'momi'], {
     priority: 1,
     maxCareMistakes: 1,
-    minDiscipline: 80,
+    minDiscipline: 75,
     maxWeight: 22,
   }),
   character('tavo', 'adult', ['tizo', 'momi'], {

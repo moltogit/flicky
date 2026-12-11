@@ -250,8 +250,9 @@ interface Save {
 
 | _Care mistakes_ | Disciplina | Peso       | Adulto       |
 | --------------- | ---------- | ---------- | ------------ |
-| 0–1             | ≥ 80       | ≤ 20       | Nilo / Lumi  |
-| 2–3             | ≥ 50       | ≤ 25       | Tavo         |
+| 0–1             | ≥ 90       | ≤ 18       | Nilo         |
+| 0–1             | ≥ 75       | ≤ 22       | Lumi         |
+| 2–3             | ≥ 50       | ≤ 28       | Tavo         |
 | 4–5             | cualquiera | cualquiera | Rufo         |
 | ≥ 6 o peso > 30 | cualquiera | cualquiera | Grin / Chopo |
 

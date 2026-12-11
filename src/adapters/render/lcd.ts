@@ -44,6 +44,7 @@ export interface LcdState {
   readonly frame: number;
   readonly palette: LcdPalette;
   readonly characters: readonly string[];
+  readonly reducedMotion: boolean;
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -95,6 +96,7 @@ const ICONS = {
   speaker: ['...#...', '..##...', '.####..', '.#####.', '.####..', '..##...', '...#...'],
   download: ['...#...', '...#...', '...#...', '.#####.', '..###..', '...#...', '.......'],
   upload: ['...#...', '..###..', '.#####.', '...#...', '...#...', '...#...', '.......'],
+  globe: ['..###..', '.#...#.', '#..#..#', '#######', '#..#..#', '.#...#.', '..###..'],
 } as const;
 
 const MENU_ICONS = [
@@ -721,13 +723,13 @@ const renderMinigame = (ctx: Ctx, view: MinigameView, palette: LcdPalette): void
 };
 
 const renderSettings = (ctx: Ctx, index: number, palette: LcdPalette, frame: number): void => {
-  const icons = [ICONS.speaker, ICONS.download, ICONS.upload] as const;
+  const icons = [ICONS.speaker, ICONS.download, ICONS.upload, ICONS.globe] as const;
 
   for (let item = 0; item < icons.length; item += 1) {
-    const x = 8 + item * 19;
-    drawMap(ctx, icons[item] ?? ICONS.speaker, x, 14, palette.ink, 2);
+    const x = 1 + item * 16;
+    drawMap(ctx, icons[item] ?? ICONS.speaker, x + 1, 14, palette.ink, 2);
     if (item === index) {
-      drawSelection(ctx, x - 3, 10, 20, 22, palette, frame);
+      drawSelection(ctx, x - 1, 10, 18, 22, palette, frame);
     }
   }
 
@@ -738,31 +740,32 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
   ctx.clearRect(0, 0, LCD_WIDTH, LCD_HEIGHT);
   rect(ctx, 0, 0, LCD_WIDTH, LCD_HEIGHT, state.palette.background);
   ctx.imageSmoothingEnabled = false;
+  const frame = state.reducedMotion ? 0 : state.frame;
 
   switch (state.screen.kind) {
     case 'pet':
-      renderPet(ctx, state.save, state.frame, state.palette);
+      renderPet(ctx, state.save, frame, state.palette);
       break;
     case 'menu':
-      renderMenu(ctx, state.screen, state.frame, state.palette);
+      renderMenu(ctx, state.screen, frame, state.palette);
       break;
     case 'food':
-      renderFood(ctx, state.screen, state.frame, state.palette);
+      renderFood(ctx, state.screen, frame, state.palette);
       break;
     case 'records':
       renderRecords(ctx, state.save, state.screen.page, state.characters, state.palette);
       break;
     case 'play':
-      renderPlaySelect(ctx, state.screen.index, state.palette, state.frame);
+      renderPlaySelect(ctx, state.screen.index, state.palette, frame);
       break;
     case 'settings':
-      renderSettings(ctx, state.screen.index, state.palette, state.frame);
+      renderSettings(ctx, state.screen.index, state.palette, frame);
       break;
     case 'minigame':
       renderMinigame(ctx, state.screen.view, state.palette);
       break;
     case 'evolving':
-      renderEvolving(ctx, state.screen.characterId, state.frame, state.palette);
+      renderEvolving(ctx, state.screen.characterId, frame, state.palette);
       break;
     case 'dead':
       renderDead(ctx, state.save, state.palette);

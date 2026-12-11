@@ -5,30 +5,13 @@ import { epochMs } from '../src/core/model/epoch';
 import { characterId, petId } from '../src/core/model/ids';
 import type { Balance } from '../src/core/model/balance';
 import type { CharacterCatalog } from '../src/core/model/character';
-import { createPet, type Pet } from '../src/core/model/pet';
-import { Discipline, Happiness, Hunger, Weight, poopCount } from '../src/core/model/values';
+import { createPet } from '../src/core/model/pet';
+import { Happiness, Hunger, Weight } from '../src/core/model/values';
 import { advanceTime } from '../src/core/rules/tick';
-import { needsAttention } from '../src/core/rules/needs-attention';
 import { SeededRandom } from '../src/adapters/random/seeded-random';
 import { PackSchema } from '../src/schemas/pack';
 import { toCharacterCatalog } from '../src/adapters/content/pack-catalog';
-
-type PolicyName = 'good' | 'average' | 'bad';
-
-interface Policy {
-  readonly interval: number;
-  readonly feedAt: number;
-  readonly playAt: number;
-  readonly clean: boolean;
-  readonly cure: boolean;
-  readonly scoldFake: boolean;
-}
-
-const POLICIES: Record<PolicyName, Policy> = {
-  good: { interval: 10, feedAt: 4, playAt: 4, clean: true, cure: true, scoldFake: true },
-  average: { interval: 30, feedAt: 2, playAt: 1, clean: true, cure: true, scoldFake: false },
-  bad: { interval: 120, feedAt: 0, playAt: 0, clean: false, cure: false, scoldFake: false },
-};
+import { POLICIES, applyPolicy, type PolicyName } from './lib/policy';
 
 const argValue = (name: string, fallback: string): string => {
   const prefix = `--${name}=`;
@@ -81,57 +64,6 @@ let pet = createPet({
 const eventCounts = new Map<string, number>();
 const totalMinutes = days * 24 * 60;
 
-const care = (current: Pet, minute: number): Pet => {
-  if (current.stage === 'egg' || current.stage === 'dead') {
-    return current;
-  }
-
-  const hour = new Date(start + minute * 60_000).getHours();
-  const lightsOff = hour >= balance.sleepStartHour || hour < balance.sleepEndHour;
-  let next: Pet = current;
-
-  if (next.lightsOff !== lightsOff) {
-    next = { ...next, lightsOff };
-  }
-
-  if (minute % policy.interval !== 0) {
-    return next;
-  }
-
-  if (next.sick && policy.cure) {
-    next = { ...next, sick: false, timers: { ...next.timers, sickMinutes: 0 } };
-  }
-  if (next.hunger <= policy.feedAt) {
-    next = {
-      ...next,
-      hunger: Hunger.clamp(next.hunger + 1),
-      timers: { ...next.timers, hungerCarryMinutes: 0 },
-    };
-  }
-  if (next.happiness <= policy.playAt) {
-    next = {
-      ...next,
-      happiness: Happiness.clamp(next.happiness + 1),
-      weight: Weight.clamp(next.weight + balance.weightPerGame),
-    };
-  }
-  if (next.poop > 0 && policy.clean) {
-    next = { ...next, poop: poopCount(next.poop - 1) };
-  }
-  if (policy.scoldFake && next.attentionSince !== null && !needsAttention(next)) {
-    const cycle = Math.floor(next.ageMinutes / balance.fakeCallEveryMinutes);
-    if (next.timers.lastScoldedCycle !== cycle) {
-      next = {
-        ...next,
-        discipline: Discipline.clamp(next.discipline + balance.disciplineScoldGain),
-        timers: { ...next.timers, lastScoldedCycle: cycle },
-      };
-    }
-  }
-
-  return next;
-};
-
 console.log(`Flicky · simulación de ${days} días · política ${policyName} · seed ${seed}`);
 console.log('día  etapa      personaje  hambre  felicidad  disc  peso  fallos  enfermo  caca');
 console.log('---  ---------  ---------  ------  ---------  ----  ----  ------  -------  ----');
@@ -146,7 +78,7 @@ for (let minute = 0; minute < totalMinutes && pet.stage !== 'dead'; minute += 1)
     eventCounts.set(event.type, (eventCounts.get(event.type) ?? 0) + 1);
   }
 
-  pet = care(pet, minute);
+  pet = applyPolicy(pet, minute, start, balance, policy);
 
   const day = Math.floor(pet.ageMinutes / (24 * 60));
   if (day !== lastDay) {

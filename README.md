@@ -8,18 +8,19 @@ Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre e
 
 ## Estado de hitos
 
-| Hito                     | Estado                                                         |
-| ------------------------ | -------------------------------------------------------------- |
-| M0 — Fundaciones         | ✅ repo, CI, fronteras, deploy en Pages                        |
-| M1 — Contratos           | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007           |
-| M1 — Storage y contenido | ✅ adaptadores memory/localStorage, pack `default` y validador |
-| M1 — Dominio             | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`  |
-| M2 — LCD y carcasa       | ✅ canvas 64×48, sprites procedurales, botones y panel debug   |
-| M3 — Bucle jugable       | ✅ comida, baño, medicina, disciplina, luz y estado            |
-| M4 — Legado              | ✅ memorial, historial, enciclopedia, 8 logros y cutscene      |
-| M5 — Minijuegos y audio  | ✅ dos minijuegos, cap diario, WebAudio y háptica              |
-| M6 — Offline y PWA       | ✅ service worker, multi-pestaña, export/import y reloj        |
-| M7 — Pulido              | ⏳ siguiente                                                   |
+| Hito                     | Estado                                                          |
+| ------------------------ | --------------------------------------------------------------- |
+| M0 — Fundaciones         | ✅ repo, CI, fronteras, deploy en Pages                         |
+| M1 — Contratos           | ✅ modelo, puertos, esquemas, codec y ADRs 0004–0007            |
+| M1 — Storage y contenido | ✅ adaptadores memory/localStorage, pack `default` y validador  |
+| M1 — Dominio             | ✅ FSM, reglas, evolución por datos, casos de uso y CLI `sim`   |
+| M2 — LCD y carcasa       | ✅ canvas 64×48, sprites procedurales, botones y panel debug    |
+| M3 — Bucle jugable       | ✅ comida, baño, medicina, disciplina, luz y estado             |
+| M4 — Legado              | ✅ memorial, historial, enciclopedia, 8 logros y cutscene       |
+| M5 — Minijuegos y audio  | ✅ dos minijuegos, cap diario, WebAudio y háptica               |
+| M6 — Offline y PWA       | ✅ service worker, multi-pestaña, export/import y reloj         |
+| M7 — Pulido              | ✅ 1 000 vidas, i18n es/en, idioma en ajustes y motion reducido |
+| M8 — Release             | ⏳ siguiente                                                    |
 
 ## Stack
 
@@ -40,23 +41,24 @@ npm run verify     # puerta de calidad completa
 
 ## Scripts
 
-| Script                     | Qué hace                              |
-| -------------------------- | ------------------------------------- |
-| `npm run dev`              | Servidor de desarrollo                |
-| `npm run build`            | Typecheck + build de producción       |
-| `npm run preview`          | Sirve el build                        |
-| `npm run typecheck`        | `tsc --noEmit`                        |
-| `npm run lint`             | ESLint con reglas de fronteras        |
-| `npm run format`           | Prettier                              |
-| `npm run test`             | Vitest                                |
-| `npm run test:coverage`    | Vitest con cobertura                  |
-| `npm run test:e2e`         | Playwright (requiere `npm run build`) |
-| `npm run deps:check`       | dependency-cruiser                    |
-| `npm run validate-content` | Valida el pack y sus referencias      |
-| `npm run icons`            | Regenera los iconos PNG de la PWA     |
-| `npm run sim`              | Simula vidas por terminal             |
-| `npm run size`             | Presupuesto de bundle                 |
-| `npm run verify`           | Todo lo anterior en orden             |
+| Script                     | Qué hace                               |
+| -------------------------- | -------------------------------------- |
+| `npm run dev`              | Servidor de desarrollo                 |
+| `npm run build`            | Typecheck + build de producción        |
+| `npm run preview`          | Sirve el build                         |
+| `npm run typecheck`        | `tsc --noEmit`                         |
+| `npm run lint`             | ESLint con reglas de fronteras         |
+| `npm run format`           | Prettier                               |
+| `npm run test`             | Vitest                                 |
+| `npm run test:coverage`    | Vitest con cobertura                   |
+| `npm run test:e2e`         | Playwright (requiere `npm run build`)  |
+| `npm run deps:check`       | dependency-cruiser                     |
+| `npm run validate-content` | Valida el pack y sus referencias       |
+| `npm run icons`            | Regenera los iconos PNG de la PWA      |
+| `npm run sim`              | Simula vidas por terminal              |
+| `npm run balance`          | Simula 1 000 vidas y resume el balance |
+| `npm run size`             | Presupuesto de bundle                  |
+| `npm run verify`           | Todo lo anterior en orden              |
 
 ## Arquitectura
 
@@ -70,7 +72,7 @@ src/
 
 Regla de dependencias: `composition → adapters → application → core`. Se verifica con ESLint (`boundaries/dependencies`) y con dependency-cruiser, y hay tests que prueban que un import prohibido falla.
 
-Decisiones: [`docs/adr/`](docs/adr). Contratos congelados: [`docs/contracts.md`](docs/contracts.md). Flujo de trabajo: [`docs/development.md`](docs/development.md). Plan completo: [`docs/plan.md`](docs/plan.md).
+Decisiones: [`docs/adr/`](docs/adr). Contratos congelados: [`docs/contracts.md`](docs/contracts.md). Balance: [`docs/balance.md`](docs/balance.md). Flujo de trabajo: [`docs/development.md`](docs/development.md). Plan completo: [`docs/plan.md`](docs/plan.md).
 
 ## Ramas
 

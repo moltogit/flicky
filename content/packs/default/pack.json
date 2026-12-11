@@ -468,7 +468,7 @@
         "criteria": {
           "priority": 1,
           "maxCareMistakes": 1,
-          "minDiscipline": 80,
+          "minDiscipline": 75,
           "maxWeight": 22
         }
       },

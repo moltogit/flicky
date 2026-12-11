@@ -150,3 +150,24 @@ test('funciona offline tras registrar el service worker', async ({ page, context
 
   await context.setOffline(false);
 });
+
+test('cambia el idioma desde ajustes', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 1, 12, 0, 0) });
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-locale', 'en');
+
+  await page.keyboard.press('a');
+  for (let index = 0; index < 7; index += 1) {
+    await page.keyboard.press('a');
+  }
+  await page.keyboard.press('b');
+  await expect(page.locator('body')).toHaveAttribute('data-screen', 'settings');
+
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('a');
+  await page.keyboard.press('b');
+
+  await expect(page.locator('body')).toHaveAttribute('data-locale', 'es', { timeout: 10_000 });
+  await expect(page.locator('#hint')).toContainText('A: menú');
+});
