@@ -2,7 +2,7 @@
 
 Mascota virtual de bolsillo. Un huevo, cuatro etapas y una vida que transcurre en tiempo real.
 
-**Versión 1.3.0** · **Demo:** https://moltogit.github.io/flicky/ · **Release:** [v1.0.0](https://github.com/moltogit/flicky/releases/tag/v1.0.0)
+**Versión 1.4.0** · **Demo:** https://moltogit.github.io/flicky/ · **Release:** [v1.0.0](https://github.com/moltogit/flicky/releases/tag/v1.0.0)
 
 > Estado: **M1 — contratos congelados**. El modelo de dominio, los puertos y los esquemas de save/pack ya existen. La simulación completa llega en el resto de M1 y M3.
 

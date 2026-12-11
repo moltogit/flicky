@@ -210,7 +210,7 @@ test('carga con CSP y sin errores de consola', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('canvas#lcd')).toBeVisible();
-  await expect(page.locator('#version')).toHaveText('v1.3.0');
+  await expect(page.locator('#version')).toHaveText('v1.4.0');
 
   const policy = await page
     .locator('meta[http-equiv="Content-Security-Policy"]')

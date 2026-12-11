@@ -2,6 +2,7 @@ import type { Save } from '../../core/model/save';
 import { toViewModel } from '../../application/view-model';
 import { ACHIEVEMENT_IDS } from '../../core/rules/achievements';
 import { careScorePercent } from '../../core/rules/scoring';
+import { ART_SIZE, getCharacterArt } from './character-art';
 
 export const LCD_WIDTH = 64;
 export const LCD_HEIGHT = 48;
@@ -151,229 +152,129 @@ const drawNumber = (
   }
 };
 
-interface CharacterArt {
-  readonly rows: readonly number[];
-  readonly eyeRow: number;
-  readonly eyeGap: number;
-  readonly feature?:
-    | 'ears'
-    | 'long-ears'
-    | 'antenna'
-    | 'beak'
-    | 'tail'
-    | 'hair'
-    | 'brows'
-    | 'teeth'
-    | 'bags'
-    | 'sparkle'
-    | 'spots';
-}
+type Mood = 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead';
 
-const ART: Readonly<Record<string, CharacterArt>> = {
-  'egg-01': {
-    rows: [6, 8, 10, 12, 14, 14, 14, 14, 14, 12, 12, 10, 8, 6],
-    eyeRow: -1,
-    eyeGap: 0,
-    feature: 'spots',
-  },
-  pip: {
-    rows: [0, 0, 2, 6, 10, 12, 14, 14, 14, 12, 10, 8, 4, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-  },
-  bolo: {
-    rows: [0, 2, 6, 10, 12, 14, 14, 14, 14, 14, 12, 10, 6, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-  },
-  pepa: {
-    rows: [0, 2, 6, 10, 12, 12, 14, 14, 14, 14, 12, 10, 6, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'antenna',
-  },
-  tizo: {
-    rows: [0, 0, 2, 4, 6, 8, 10, 12, 12, 12, 12, 10, 8, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'ears',
-  },
-  momi: {
-    rows: [0, 0, 2, 4, 6, 8, 10, 12, 12, 12, 12, 10, 8, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'beak',
-  },
-  nilo: {
-    rows: [0, 0, 1, 3, 5, 7, 9, 11, 11, 11, 11, 9, 7, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'long-ears',
-  },
-  lumi: {
-    rows: [0, 2, 6, 10, 14, 14, 14, 14, 14, 14, 12, 10, 8, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'sparkle',
-  },
-  tavo: {
-    rows: [0, 4, 8, 12, 14, 14, 14, 14, 14, 14, 12, 10, 8, 0],
-    eyeRow: 6,
-    eyeGap: 3,
-    feature: 'brows',
-  },
-  rufo: {
-    rows: [0, 3, 7, 11, 14, 14, 14, 14, 12, 12, 10, 8, 6, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'hair',
-  },
-  grin: {
-    rows: [0, 4, 8, 12, 14, 14, 14, 14, 14, 12, 10, 8, 0, 0],
-    eyeRow: 6,
-    eyeGap: 3,
-    feature: 'teeth',
-  },
-  chopo: {
-    rows: [0, 2, 4, 8, 10, 12, 12, 12, 10, 10, 8, 6, 4, 0],
-    eyeRow: 6,
-    eyeGap: 2,
-    feature: 'bags',
-  },
-};
-
-const SPRITE_SIZE = 14;
-
-const drawEyes = (
+const drawEye = (
   ctx: Ctx,
   x: number,
   y: number,
-  art: CharacterArt,
-  mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead',
+  mood: Mood,
+  blink: boolean,
   palette: LcdPalette,
 ): void => {
-  const eyeY = y + art.eyeRow;
-  const left = x + 7 - art.eyeGap;
-  const right = x + 7 + art.eyeGap;
-
-  if (mood === 'sleep') {
-    rect(ctx, left - 1, eyeY + 1, 3, 1, palette.background);
-    rect(ctx, right - 1, eyeY + 1, 3, 1, palette.background);
-    return;
-  }
+  const white = palette.background;
 
   if (mood === 'sick' || mood === 'dead') {
-    for (const eyeX of [left, right]) {
-      rect(ctx, eyeX - 1, eyeY, 1, 1, palette.background);
-      rect(ctx, eyeX + 1, eyeY, 1, 1, palette.background);
-      rect(ctx, eyeX, eyeY + 1, 1, 1, palette.background);
-      rect(ctx, eyeX - 1, eyeY + 2, 1, 1, palette.background);
-      rect(ctx, eyeX + 1, eyeY + 2, 1, 1, palette.background);
-    }
+    rect(ctx, x - 1, y, 1, 1, white);
+    rect(ctx, x + 1, y, 1, 1, white);
+    rect(ctx, x, y + 1, 1, 1, white);
+    rect(ctx, x - 1, y + 2, 1, 1, white);
+    rect(ctx, x + 1, y + 2, 1, 1, white);
     return;
   }
 
-  rect(ctx, left - 1, eyeY, 2, 2, palette.background);
-  rect(ctx, right - 1, eyeY, 2, 2, palette.background);
+  if (blink || mood === 'sleep') {
+    rect(ctx, x - 1, y + 1, 3, 1, white);
+    return;
+  }
 
   if (mood === 'happy') {
-    rect(ctx, x + 5, eyeY + 4, 1, 1, palette.background);
-    rect(ctx, x + 6, eyeY + 5, 3, 1, palette.background);
-    rect(ctx, x + 9, eyeY + 4, 1, 1, palette.background);
+    rect(ctx, x - 1, y, 1, 1, white);
+    rect(ctx, x, y + 1, 1, 1, white);
+    rect(ctx, x + 1, y, 1, 1, white);
+    return;
+  }
+
+  rect(ctx, x - 1, y, 2, 2, white);
+  rect(ctx, x, y + 1, 1, 1, palette.ink);
+};
+
+const drawFace = (
+  ctx: Ctx,
+  eyes: readonly { readonly x: number; readonly y: number }[],
+  mood: Mood,
+  frame: number,
+  palette: LcdPalette,
+): void => {
+  const blink = (mood === 'idle' || mood === 'happy') && frame % 64 >= 58;
+
+  for (const eye of eyes) {
+    drawEye(ctx, eye.x, eye.y, mood, blink, palette);
+  }
+
+  if (eyes.length < 2 || mood === 'sick' || mood === 'dead') {
+    return;
+  }
+
+  const left = eyes[0];
+  const right = eyes[1];
+  if (left === undefined || right === undefined) {
+    return;
+  }
+
+  const center = Math.round((left.x + right.x) / 2);
+  const mouthY = left.y + 4;
+  const white = palette.background;
+
+  if (mood === 'happy') {
+    rect(ctx, center - 2, mouthY, 1, 1, white);
+    rect(ctx, center - 1, mouthY + 1, 3, 1, white);
+    rect(ctx, center + 2, mouthY, 1, 1, white);
+    return;
   }
 
   if (mood === 'sad') {
-    rect(ctx, x + 6, eyeY + 5, 3, 1, palette.background);
+    rect(ctx, center - 2, mouthY + 1, 1, 1, white);
+    rect(ctx, center - 1, mouthY, 3, 1, white);
+    rect(ctx, center + 2, mouthY + 1, 1, 1, white);
+    return;
   }
-};
 
-const drawFeature = (
-  ctx: Ctx,
-  x: number,
-  y: number,
-  art: CharacterArt,
-  palette: LcdPalette,
-): void => {
-  switch (art.feature) {
-    case 'ears':
-      rect(ctx, x + 1, y, 2, 4, palette.ink);
-      rect(ctx, x + 11, y, 2, 4, palette.ink);
-      break;
-    case 'long-ears':
-      rect(ctx, x + 1, y - 2, 2, 6, palette.ink);
-      rect(ctx, x + 11, y - 2, 2, 6, palette.ink);
-      break;
-    case 'antenna':
-      rect(ctx, x + 7, y - 3, 1, 4, palette.ink);
-      rect(ctx, x + 6, y - 4, 3, 2, palette.ink);
-      break;
-    case 'beak':
-      rect(ctx, x + 6, y + 9, 3, 2, palette.mid);
-      break;
-    case 'tail':
-      rect(ctx, x + 13, y + 8, 2, 3, palette.ink);
-      break;
-    case 'hair':
-      rect(ctx, x + 3, y + 1, 2, 1, palette.ink);
-      rect(ctx, x + 7, y, 2, 1, palette.ink);
-      rect(ctx, x + 10, y + 1, 2, 1, palette.ink);
-      break;
-    case 'brows':
-      rect(ctx, x + 4, y + 5, 2, 1, palette.ink);
-      rect(ctx, x + 9, y + 5, 2, 1, palette.ink);
-      break;
-    case 'teeth':
-      rect(ctx, x + 5, y + 10, 1, 1, palette.background);
-      rect(ctx, x + 8, y + 10, 1, 1, palette.background);
-      break;
-    case 'bags':
-      rect(ctx, x + 4, y + 9, 2, 1, palette.mid);
-      rect(ctx, x + 9, y + 9, 2, 1, palette.mid);
-      break;
-    case 'sparkle':
-      rect(ctx, x + 11, y + 2, 1, 1, palette.light);
-      rect(ctx, x + 10, y + 3, 3, 1, palette.light);
-      break;
-    case 'spots':
-      rect(ctx, x + 4, y + 4, 2, 2, palette.background);
-      rect(ctx, x + 9, y + 7, 2, 2, palette.background);
-      rect(ctx, x + 5, y + 10, 1, 1, palette.background);
-      break;
-  }
+  rect(ctx, center - 1, mouthY + 1, 3, 1, white);
 };
 
 const drawCharacter = (
   ctx: Ctx,
   characterId: string,
-  mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead',
+  mood: Mood,
   frame: number,
   x: number,
   y: number,
   palette: LcdPalette,
 ): void => {
-  const art = ART[characterId] ?? ART['pip'];
-  if (art === undefined) {
+  const art = getCharacterArt(characterId);
+  if (art.length === 0) {
     return;
   }
 
   const bob = mood === 'idle' || mood === 'happy' ? (frame % 16 < 8 ? 0 : -1) : 0;
   const top = y + bob;
+  const eyes: { x: number; y: number }[] = [];
 
-  for (let row = 0; row < art.rows.length; row += 1) {
-    const width = art.rows[row] ?? 0;
-    if (width > 0) {
-      rect(ctx, x + Math.floor((SPRITE_SIZE - width) / 2), top + row, width, 1, palette.ink);
+  for (let row = 0; row < art.length; row += 1) {
+    const line = art[row] ?? '';
+    for (let column = 0; column < Math.min(line.length, ART_SIZE); column += 1) {
+      const cell = line[column];
+      if (cell === '#') {
+        rect(ctx, x + column, top + row, 1, 1, palette.ink);
+      } else if (cell === 'o') {
+        rect(ctx, x + column, top + row, 1, 1, palette.mid);
+      } else if (cell === 'b') {
+        rect(ctx, x + column, top + row, 1, 1, palette.light);
+      } else if (cell === 'e') {
+        eyes.push({ x: x + column, y: top + row });
+      }
     }
   }
 
-  drawFeature(ctx, x, top, art, palette);
+  drawFace(ctx, eyes, mood, frame, palette);
 
-  if (art.eyeRow >= 0) {
-    drawEyes(ctx, x, top, art, mood, palette);
+  if (mood === 'sick') {
+    rect(ctx, x + 13, top + 1, 1, 2, palette.light);
   }
 
   if (mood === 'sleep') {
-    drawMap(ctx, ICONS.sleep, x + 11, top - 6, palette.mid);
+    drawMap(ctx, ICONS.sleep, x + 13, top - 6, palette.mid);
   }
 };
 
@@ -480,8 +381,10 @@ const drawSceneBackground = (ctx: Ctx, scale: number, palette: LcdPalette): void
       rect(ctx, 20, 8, 1, 10, palette.mid);
       rect(ctx, 13, 8, 1, 10, palette.mid);
       rect(ctx, 6, 13, 15, 1, palette.mid);
-      rect(ctx, 52, 30, 3, 8, palette.mid);
-      rect(ctx, 49, 27, 9, 3, palette.mid);
+      rect(ctx, 50, 36, 8, 4, palette.mid);
+      rect(ctx, 52, 30, 2, 6, palette.mid);
+      rect(ctx, 49, 28, 5, 3, palette.mid);
+      rect(ctx, 54, 26, 4, 3, palette.mid);
       break;
   }
 };
@@ -518,13 +421,13 @@ const renderPet = (
 
   if (scale === 0) {
     ctx.save();
-    ctx.translate(18, 12);
+    ctx.translate(16, 8);
     ctx.scale(2, 2);
     drawCharacter(ctx, pet.characterId, mood, frame, 0, 0, palette);
     ctx.restore();
   } else {
     const position =
-      scale === 2 ? { x: 42, y: 23 } : scale === 3 ? { x: 30, y: 23 } : { x: 25, y: 23 };
+      scale === 2 ? { x: 42, y: 24 } : scale === 3 ? { x: 30, y: 24 } : { x: 24, y: 24 };
     drawCharacter(ctx, pet.characterId, mood, frame, position.x, position.y, palette);
   }
 
@@ -607,7 +510,7 @@ const renderHistoryPage = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
     return;
   }
 
-  drawCharacter(ctx, record.characterId, 'idle', 0, 3, 6, palette);
+  drawCharacter(ctx, record.characterId, 'idle', 0, 2, 6, palette);
 
   drawMap(ctx, ICONS.egg, 22, 8, palette.ink);
   drawNumber(ctx, record.generation, 30, 8, 2, palette.ink);
@@ -631,15 +534,15 @@ const drawSilhouette = (
   y: number,
   color: string,
 ): void => {
-  const art = ART[characterId] ?? ART['pip'];
-  if (art === undefined) {
-    return;
-  }
+  const art = getCharacterArt(characterId);
 
-  for (let row = 0; row < art.rows.length; row += 1) {
-    const width = art.rows[row] ?? 0;
-    if (width > 0) {
-      rect(ctx, x + Math.floor((SPRITE_SIZE - width) / 2), y + row, width, 1, color);
+  for (let row = 0; row < art.length; row += 1) {
+    const line = art[row] ?? '';
+    for (let column = 0; column < Math.min(line.length, ART_SIZE); column += 1) {
+      const cell = line[column];
+      if (cell === '#' || cell === 'o' || cell === 'b' || cell === 'e') {
+        rect(ctx, x + column, y + row, 1, 1, color);
+      }
     }
   }
 };
@@ -660,13 +563,13 @@ const renderEncyclopediaPage = (
 
     const column = index % 4;
     const row = Math.floor(index / 4);
-    const x = column * 16 + 1;
-    const y = row * 16 + 1;
+    const x = column * 16;
+    const y = row * 16;
 
     if (save.unlocked.some((id) => id === character)) {
-      drawCharacter(ctx, character, 'idle', 0, x, y + 1, palette);
+      drawCharacter(ctx, character, 'idle', 0, x, y, palette);
     } else {
-      drawSilhouette(ctx, character, x, y + 1, palette.mid);
+      drawSilhouette(ctx, character, x, y, palette.mid);
     }
   }
 };
@@ -717,7 +620,7 @@ const renderDead = (ctx: Ctx, save: Save, palette: LcdPalette): void => {
   const care = careScorePercent(save.pet);
 
   drawMap(ctx, ICONS.skull, 27, 2, palette.ink, 2);
-  drawCharacter(ctx, save.pet.characterId, 'dead', 0, 25, 14, palette);
+  drawCharacter(ctx, save.pet.characterId, 'dead', 0, 24, 14, palette);
 
   drawMap(ctx, ICONS.egg, 4, 34, palette.ink);
   drawNumber(ctx, ageDays, 12, 34, 2, palette.ink);
@@ -739,7 +642,7 @@ const renderEvolving = (
     drawMap(ctx, ICONS.star, 53, 36, palette.mid);
   }
 
-  drawCharacter(ctx, characterId, 'happy', frame, 25, 18, palette);
+  drawCharacter(ctx, characterId, 'happy', frame, 24, 18, palette);
 };
 
 const renderPlaySelect = (ctx: Ctx, index: number, palette: LcdPalette, frame: number): void => {
