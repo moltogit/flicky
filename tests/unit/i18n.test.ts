@@ -66,6 +66,10 @@ describe('catálogos i18n', () => {
       'ui.connectionPartner',
       'ui.hintConnection',
       'ui.breed',
+      'dial.cell',
+      'dial.home',
+      'dial.street',
+      'dial.planet',
       'minigame.guess',
       'minigame.catch',
     ];

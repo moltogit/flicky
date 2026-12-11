@@ -35,6 +35,24 @@
       </div>
       <p id="hint" class="hint" aria-live="polite">Cargando Flicky…</p>
       <p id="version" class="version"></p>
+      <div class="dial">
+        <label class="dial-title" for="dial">Dial</label>
+        <input
+          id="dial"
+          type="range"
+          min="0"
+          max="3"
+          step="1"
+          value="1"
+          aria-label="Escala del dial"
+        />
+        <div class="dial-ticks" aria-hidden="true">
+          <span data-tick="0">Celular</span>
+          <span data-tick="1">Hogar</span>
+          <span data-tick="2">Calle</span>
+          <span data-tick="3">Planeta</span>
+        </div>
+      </div>
       <section id="debug" class="debug" hidden>
         <h2>Debug</h2>
         <div class="debug-actions">

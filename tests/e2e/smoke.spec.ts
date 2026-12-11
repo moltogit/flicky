@@ -186,6 +186,21 @@ test('abre Connection y explica que hace falta ser adulto', async ({ page }) => 
   await expect(page.locator('#hint')).toContainText(/adulta|adult/i);
 });
 
+test('el dial cambia de escala y persiste', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-scale', '1');
+
+  await page.locator('#dial').evaluate((element) => {
+    const input = element as HTMLInputElement;
+    input.value = '0';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  await expect(page.locator('body')).toHaveAttribute('data-scale', '0');
+  await page.reload();
+  await expect(page.locator('body')).toHaveAttribute('data-scale', '0');
+});
+
 test('carga con CSP y sin errores de consola', async ({ page }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
@@ -195,7 +210,7 @@ test('carga con CSP y sin errores de consola', async ({ page }) => {
 
   await page.goto('/');
   await expect(page.locator('canvas#lcd')).toBeVisible();
-  await expect(page.locator('#version')).toHaveText('v1.2.0');
+  await expect(page.locator('#version')).toHaveText('v1.3.0');
 
   const policy = await page
     .locator('meta[http-equiv="Content-Security-Policy"]')

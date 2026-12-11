@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — 2026-12-11
+
+- **Dial de Paradise**: cuatro escalas visuales (celular, hogar, calle y planeta) con fondos propios y distinto tamaño/posición de la mascota.
+- La escala se guarda en `localStorage` y se controla con un dial accesible bajo el dispositivo.
+
 ## 1.2.0 — 2026-12-11
 
 - **Connection**: forma pareja con el código de otra mascota adulta.

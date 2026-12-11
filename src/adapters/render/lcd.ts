@@ -51,6 +51,7 @@ export interface LcdState {
   readonly palette: LcdPalette;
   readonly characters: readonly string[];
   readonly reducedMotion: boolean;
+  readonly scale: number;
 }
 
 type Ctx = CanvasRenderingContext2D;
@@ -416,13 +417,91 @@ const drawSelection = (
   }
 };
 
-const renderPet = (ctx: Ctx, save: Save, frame: number, palette: LcdPalette): void => {
+const drawBlockCircle = (
+  ctx: Ctx,
+  centerX: number,
+  centerY: number,
+  radius: number,
+  color: string,
+): void => {
+  for (let dy = -radius; dy <= radius; dy += 1) {
+    const width = Math.round(2 * Math.sqrt(Math.max(0, radius * radius - dy * dy)));
+    if (width > 0) {
+      rect(ctx, centerX - Math.round(width / 2), centerY + dy, width, 1, color);
+    }
+  }
+};
+
+const drawSceneBackground = (ctx: Ctx, scale: number, palette: LcdPalette): void => {
+  switch (scale) {
+    case 0:
+      drawBlockCircle(ctx, 12, 12, 9, palette.mid);
+      drawBlockCircle(ctx, 52, 10, 7, palette.mid);
+      drawBlockCircle(ctx, 50, 40, 10, palette.mid);
+      drawBlockCircle(ctx, 12, 12, 5, palette.light);
+      drawBlockCircle(ctx, 51, 40, 5, palette.light);
+      break;
+    case 2:
+      rect(ctx, 0, 28, 14, 14, palette.mid);
+      rect(ctx, 16, 22, 10, 20, palette.mid);
+      rect(ctx, 48, 26, 16, 16, palette.mid);
+      rect(ctx, 2, 30, 2, 2, palette.light);
+      rect(ctx, 7, 30, 2, 2, palette.light);
+      rect(ctx, 19, 25, 2, 2, palette.light);
+      rect(ctx, 22, 30, 2, 2, palette.light);
+      rect(ctx, 51, 29, 2, 2, palette.light);
+      rect(ctx, 56, 29, 2, 2, palette.light);
+      break;
+    case 3: {
+      const stars = [
+        [4, 6],
+        [10, 14],
+        [18, 4],
+        [26, 10],
+        [38, 5],
+        [46, 12],
+        [58, 8],
+        [14, 24],
+        [50, 20],
+      ] as const;
+      for (const [x, y] of stars) {
+        rect(ctx, x, y, 1, 1, palette.light);
+      }
+      drawBlockCircle(ctx, 54, 47, 19, palette.mid);
+      rect(ctx, 24, 34, 34, 1, palette.light);
+      break;
+    }
+    case 1:
+    default:
+      rect(ctx, 6, 8, 15, 10, palette.light);
+      rect(ctx, 6, 8, 15, 1, palette.mid);
+      rect(ctx, 6, 17, 15, 1, palette.mid);
+      rect(ctx, 6, 8, 1, 10, palette.mid);
+      rect(ctx, 20, 8, 1, 10, palette.mid);
+      rect(ctx, 13, 8, 1, 10, palette.mid);
+      rect(ctx, 6, 13, 15, 1, palette.mid);
+      rect(ctx, 52, 30, 3, 8, palette.mid);
+      rect(ctx, 49, 27, 9, 3, palette.mid);
+      break;
+  }
+};
+
+const renderPet = (
+  ctx: Ctx,
+  save: Save,
+  frame: number,
+  palette: LcdPalette,
+  scale: number,
+): void => {
   const pet = save.pet;
   const vm = toViewModel(pet);
 
+  drawSceneBackground(ctx, scale, palette);
   drawStatusBar(ctx, save, palette);
 
-  rect(ctx, 0, 38, LCD_WIDTH, 1, palette.mid);
+  if (scale !== 3) {
+    rect(ctx, 0, 41, LCD_WIDTH, 1, palette.mid);
+  }
 
   const mood: 'idle' | 'happy' | 'sad' | 'sleep' | 'sick' | 'dead' =
     pet.stage === 'dead'
@@ -437,14 +516,24 @@ const renderPet = (ctx: Ctx, save: Save, frame: number, palette: LcdPalette): vo
               ? 'happy'
               : 'idle';
 
-  drawCharacter(ctx, pet.characterId, mood, frame, 25, 23, palette);
+  if (scale === 0) {
+    ctx.save();
+    ctx.translate(18, 12);
+    ctx.scale(2, 2);
+    drawCharacter(ctx, pet.characterId, mood, frame, 0, 0, palette);
+    ctx.restore();
+  } else {
+    const position =
+      scale === 2 ? { x: 42, y: 23 } : scale === 3 ? { x: 30, y: 23 } : { x: 25, y: 23 };
+    drawCharacter(ctx, pet.characterId, mood, frame, position.x, position.y, palette);
+  }
 
   for (let index = 0; index < pet.poop; index += 1) {
-    drawMap(ctx, ICONS.poop, 3 + index * 6, 41, palette.ink);
+    drawMap(ctx, ICONS.poop, 3 + index * 6, 42, palette.ink);
   }
 
   if (vm.needsAttention && pet.stage !== 'dead' && frame % 32 < 20) {
-    drawMap(ctx, ICONS.alert, 56, 41, palette.ink);
+    drawMap(ctx, ICONS.alert, 56, 42, palette.ink);
   }
 
   if (pet.sick && pet.stage !== 'dead') {
@@ -780,7 +869,7 @@ export const renderLcd = (ctx: Ctx, state: LcdState): void => {
 
   switch (state.screen.kind) {
     case 'pet':
-      renderPet(ctx, state.save, frame, state.palette);
+      renderPet(ctx, state.save, frame, state.palette, state.scale);
       break;
     case 'menu':
       renderMenu(ctx, state.screen, frame, state.palette);
