@@ -1,3 +1,4 @@
+import './config';
 import { z } from 'zod';
 
 const HexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i, 'color hexadecimal de 6 dígitos');
